@@ -160,7 +160,10 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   desktop or in CI, never in the app. `src/kaikki/`: `record.rs` is the part of a kaikki line
   it reads (kaikki's field names), `convert.rs` maps a record into the model and its keys.
   `tolk-import kaikki --input <jsonl> --output <pack> --language <ru|sh|en> --id <id> --title
-  <title> --source-version <date>`.
+  <title> --source-version <date>` makes a pack glossed in English. `tolk-import
+  kaikki-translations --input <English jsonl> --target <ru|sh> ...` makes an English-to-target
+  pack from the translation tables (`translations.rs`): one sense per table, its heading as the
+  sense's `context`, main meaning (largest table across all languages) first.
 - `fixtures/kaikki/`: a few unedited kaikki lines per language for the importer's tests. Their
   content is CC BY-SA / GFDL (see `fixtures/README.md`), not 0BSD. Tests read them via
   `concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/kaikki/<file>")`.

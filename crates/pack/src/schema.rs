@@ -2,7 +2,7 @@
 //! [`FORMAT_VERSION`]: packs are rebuilt from their source, never migrated.
 
 /// Stored as `PRAGMA user_version`, set only when the writer finishes, so 0 means unfinished.
-pub const FORMAT_VERSION: i64 = 1;
+pub const FORMAT_VERSION: i64 = 2;
 
 /// `entries.body` is the whole [`crate::Entry`] in postcard; `headword`, `part_of_speech` and
 /// `summary` repeat what a result list shows, so listing results decodes no body.

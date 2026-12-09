@@ -12,27 +12,53 @@ fn fixture(name: &str) -> PathBuf {
         .join(name)
 }
 
-/// The fixture for `code` imported into a fresh pack.
-fn import(code: &str) -> (tempfile::TempDir, Pack, Imported) {
-    let language = Language::parse(code).unwrap();
-    let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("test.pack");
-    let info = PackInfo {
-        id: format!("test-{code}-en"),
+fn info(headword: &Language, gloss: &Language) -> PackInfo {
+    PackInfo {
+        id: format!("test-{headword}-{gloss}"),
         title: "test".to_owned(),
-        headword_language: language.clone(),
-        gloss_language: Language::parse("en").unwrap(),
+        headword_language: headword.clone(),
+        gloss_language: gloss.clone(),
         source: "fixture".to_owned(),
         source_version: "2026-10-30".to_owned(),
         license: "CC BY-SA 4.0 and GFDL".to_owned(),
         attribution: "Wiktionary contributors".to_owned(),
-    };
-    let mut writer = PackWriter::create(&path, &info).unwrap();
-    let input = BufReader::new(File::open(fixture(&format!("{code}.jsonl"))).unwrap());
-    let imported = kaikki::import(input, &language, &mut writer).unwrap();
+    }
+}
+
+/// A fresh pack written by `import` from the fixture `file`.
+fn pack(
+    file: &str,
+    info: &PackInfo,
+    import: impl FnOnce(BufReader<File>, &mut PackWriter) -> Imported,
+) -> (tempfile::TempDir, Pack, Imported) {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.pack");
+    let mut writer = PackWriter::create(&path, info).unwrap();
+    let imported = import(
+        BufReader::new(File::open(fixture(file)).unwrap()),
+        &mut writer,
+    );
     writer.finish().unwrap();
     let pack = Pack::open(&path).unwrap();
     (dir, pack, imported)
+}
+
+/// The fixture for `code` imported into a fresh pack glossed in English.
+fn import(code: &str) -> (tempfile::TempDir, Pack, Imported) {
+    let language = Language::parse(code).unwrap();
+    let info = info(&language, &Language::parse("en").unwrap());
+    pack(&format!("{code}.jsonl"), &info, |input, writer| {
+        kaikki::import(input, &language, writer).unwrap()
+    })
+}
+
+/// The English translations fixture imported into a fresh pack from English into `target`.
+fn import_translations(target: &str) -> (tempfile::TempDir, Pack, Imported) {
+    let target = Language::parse(target).unwrap();
+    let info = info(&Language::parse("en").unwrap(), &target);
+    pack("en-translations.jsonl", &info, |input, writer| {
+        kaikki::import_translations(input, &target, writer).unwrap()
+    })
 }
 
 /// The entries `text` finds, keyed as the lookup would, with how each was found.
@@ -60,7 +86,7 @@ fn russian_entries_are_found_by_their_forms() {
     let (zont, kind) = &found[0];
     assert_eq!(*kind, KeyKind::Headword);
     assert_eq!(zont.part_of_speech.as_deref(), Some("noun"));
-    assert_eq!(zont.summary(), Some("umbrella"));
+    assert_eq!(zont.summary().as_deref(), Some("umbrella"));
     assert!(
         zont.forms.iter().all(|form| form.text != "zont"),
         "romanization is no form"
@@ -81,13 +107,20 @@ fn a_canonical_form_with_more_than_marks_is_not_the_headword() {
 }
 
 #[test]
-fn a_sub_sense_keeps_its_parent_gloss() {
+fn a_sub_sense_carries_its_parent_as_context() {
     let (_dir, pack, _) = import("ru");
     let (o, _) = &find(&pack, "о")[0];
+    let about = o
+        .senses
+        .iter()
+        .find(|sense| sense.gloss == "about, of, on")
+        .unwrap();
+    assert_eq!(about.context.as_deref(), Some("[with prepositional]"));
+    // The parent is no sense of its own.
     assert!(
-        o.senses
+        !o.senses
             .iter()
-            .any(|sense| sense.gloss == "[with prepositional]: about, of, on")
+            .any(|sense| sense.gloss == "[with prepositional]")
     );
 }
 
@@ -135,21 +168,10 @@ fn english_homographs_are_separate_entries() {
 
 #[test]
 fn records_of_another_language_are_skipped() {
-    let language = Language::parse("en").unwrap();
-    let dir = tempfile::tempdir().unwrap();
-    let info = PackInfo {
-        id: "test".to_owned(),
-        title: "test".to_owned(),
-        headword_language: language.clone(),
-        gloss_language: language.clone(),
-        source: "fixture".to_owned(),
-        source_version: "-".to_owned(),
-        license: "-".to_owned(),
-        attribution: "-".to_owned(),
-    };
-    let mut writer = PackWriter::create(&dir.path().join("test.pack"), &info).unwrap();
-    let input = BufReader::new(File::open(fixture("ru.jsonl")).unwrap());
-    let imported = kaikki::import(input, &language, &mut writer).unwrap();
+    let english = Language::parse("en").unwrap();
+    let (_dir, _pack, imported) = pack("ru.jsonl", &info(&english, &english), |input, writer| {
+        kaikki::import(input, &english, writer).unwrap()
+    });
     assert_eq!(
         imported,
         Imported {
@@ -157,4 +179,47 @@ fn records_of_another_language_are_skipped() {
             skipped: 3
         }
     );
+}
+
+#[test]
+fn a_translation_pack_glosses_english_in_the_target_language() {
+    let (_dir, pack, imported) = import_translations("ru");
+    assert_eq!(
+        imported,
+        Imported {
+            entries: 2,
+            skipped: 0
+        }
+    );
+
+    let (search, _) = &find(&pack, "search")[0];
+    assert_eq!(search.headword, "search");
+    assert_eq!(search.senses.len(), 1);
+    assert_eq!(
+        search.senses[0].context.as_deref(),
+        Some("an attempt to find something")
+    );
+    assert_eq!(
+        search.senses[0].gloss,
+        "по́иск, о́быск, ро́зыск (of a wanted criminal or a missing person)"
+    );
+    // An English form finds it too.
+    assert_eq!(find(&pack, "searches")[0].0.headword, "search");
+
+    let (famine, _) = &find(&pack, "famine")[0];
+    let meanings: Vec<String> = famine.senses.iter().map(|sense| sense.line()).collect();
+    assert_eq!(
+        meanings,
+        [
+            "extreme shortage of food in a region: го́лод",
+            "a period of extreme shortage of food in a region: го́лод",
+        ]
+    );
+}
+
+#[test]
+fn a_translation_pack_keeps_both_serbo_croatian_scripts() {
+    let (_dir, pack, _) = import_translations("sh");
+    let (search, _) = &find(&pack, "search")[0];
+    assert_eq!(search.senses[0].gloss, "по̏трага, pȍtraga");
 }

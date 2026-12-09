@@ -27,7 +27,7 @@ pub(super) fn convert(record: Record, language: &Language) -> Option<(Entry, Vec
     if record.lang_code != language.code() {
         return None;
     }
-    let senses: Vec<Sense> = record.senses.iter().filter_map(sense).collect();
+    let senses = senses(&record.senses);
     if senses.is_empty() {
         return None;
     }
@@ -37,17 +37,7 @@ pub(super) fn convert(record: Record, language: &Language) -> Option<(Entry, Vec
     let entry = Entry {
         headword,
         part_of_speech: record.pos.as_deref().map(part_of_speech),
-        pronunciations: record
-            .sounds
-            .iter()
-            .filter_map(|sound| {
-                let ipa = sound.ipa.clone()?;
-                Some(Pronunciation {
-                    ipa,
-                    labels: sound.tags.clone(),
-                })
-            })
-            .collect(),
+        pronunciations: pronunciations(&record),
         senses,
         forms,
         related: related(&record),
@@ -58,7 +48,7 @@ pub(super) fn convert(record: Record, language: &Language) -> Option<(Entry, Vec
 
 /// The canonical form when it is the word written with its marks (`соба́ка` for `собака`);
 /// otherwise the word: a canonical form can carry more (`к (k)`).
-fn headword(record: &Record, language: &Language) -> String {
+pub(super) fn headword(record: &Record, language: &Language) -> String {
     let word_key = key(&record.word, language);
     record
         .forms
@@ -69,12 +59,41 @@ fn headword(record: &Record, language: &Language) -> String {
         .map_or_else(|| record.word.clone(), |form| form.form.clone())
 }
 
+pub(super) fn pronunciations(record: &Record) -> Vec<Pronunciation> {
+    record
+        .sounds
+        .iter()
+        .filter_map(|sound| {
+            let ipa = sound.ipa.clone()?;
+            Some(Pronunciation {
+                ipa,
+                labels: sound.tags.clone(),
+            })
+        })
+        .collect()
+}
+
+/// The senses with a gloss. A sense that only heads the sub-senses after it
+/// (`[with prepositional]`) is dropped: they carry it as their context.
+fn senses(senses: &[RecordSense]) -> Vec<Sense> {
+    senses
+        .iter()
+        .enumerate()
+        .filter(|(index, sense)| {
+            let heads_next = senses.get(index + 1).is_some_and(|next| {
+                next.glosses.len() > sense.glosses.len() && next.glosses.starts_with(&sense.glosses)
+            });
+            !(heads_next && sense.examples.is_empty())
+        })
+        .filter_map(|(_, sense)| self::sense(sense))
+        .collect()
+}
+
 fn sense(sense: &RecordSense) -> Option<Sense> {
-    if sense.glosses.is_empty() {
-        return None;
-    }
+    let (gloss, parents) = sense.glosses.split_last()?;
     Some(Sense {
-        gloss: gloss(&sense.glosses),
+        context: (!parents.is_empty()).then(|| join_glosses(parents)),
+        gloss: gloss.clone(),
         labels: sense
             .tags
             .iter()
@@ -90,9 +109,9 @@ fn sense(sense: &RecordSense) -> Option<Sense> {
     })
 }
 
-/// A sub-sense's glosses, broadest first, as one line. A parent often ends in its own colon
-/// (`inflection of соба́ка (sobáka):`), which the join must not double.
-fn gloss(glosses: &[String]) -> String {
+/// A sub-sense's parent glosses, broadest first, as one line. A parent often ends in its own
+/// colon (`inflection of соба́ка (sobáka):`), which neither the join nor the context keeps.
+fn join_glosses(glosses: &[String]) -> String {
     glosses
         .iter()
         .map(|gloss| gloss.trim_end_matches(':').trim_end())
@@ -111,7 +130,7 @@ fn example(example: &RecordExample) -> Option<Example> {
 }
 
 /// The forms a reader can use, each once.
-fn forms(forms: &[RecordForm]) -> Vec<Form> {
+pub(super) fn forms(forms: &[RecordForm]) -> Vec<Form> {
     let mut seen = HashSet::new();
     forms
         .iter()
@@ -133,7 +152,7 @@ fn forms(forms: &[RecordForm]) -> Vec<Form> {
 
 /// Headword keys from the word and its canonical spelling; form keys from the forms, except
 /// those that are a headword key already.
-fn keys(word: &str, headword: &str, forms: &[Form], language: &Language) -> Vec<Key> {
+pub(super) fn keys(word: &str, headword: &str, forms: &[Form], language: &Language) -> Vec<Key> {
     let headword_keys: HashSet<String> = [word, headword]
         .iter()
         .map(|text| key(text, language))
@@ -203,7 +222,7 @@ fn related(record: &Record) -> Vec<Related> {
 }
 
 /// kaikki's part-of-speech code as a reader would say it.
-fn part_of_speech(pos: &str) -> String {
+pub(super) fn part_of_speech(pos: &str) -> String {
     match pos {
         "adj" => "adjective",
         "adv" => "adverb",
@@ -224,22 +243,49 @@ fn part_of_speech(pos: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::gloss;
+    use super::{join_glosses, senses};
+    use crate::kaikki::record::RecordSense;
+
+    fn strings(all: &[&str]) -> Vec<String> {
+        all.iter().map(|text| (*text).to_owned()).collect()
+    }
+
+    fn record_sense(glosses: &[&str]) -> RecordSense {
+        serde_json::from_value(serde_json::json!({ "glosses": glosses })).unwrap()
+    }
 
     #[test]
-    fn a_sub_sense_joins_its_glosses_with_one_colon() {
-        let glosses = |all: &[&str]| all.iter().map(|g| (*g).to_owned()).collect::<Vec<_>>();
-        assert_eq!(gloss(&glosses(&["dog"])), "dog");
+    fn parent_glosses_join_with_one_colon_and_none_at_the_end() {
         assert_eq!(
-            gloss(&glosses(&["[with prepositional]", "about, of, on"])),
-            "[with prepositional]: about, of, on"
+            join_glosses(&strings(&["[with prepositional]"])),
+            "[with prepositional]"
         );
         assert_eq!(
-            gloss(&glosses(&[
-                "inflection of соба́ка (sobáka):",
-                "nominative plural"
-            ])),
-            "inflection of соба́ка (sobáka): nominative plural"
+            join_glosses(&strings(&["inflection of соба́ка (sobáka):"])),
+            "inflection of соба́ка (sobáka)"
+        );
+        assert_eq!(join_glosses(&strings(&["a:", "b"])), "a: b");
+    }
+
+    #[test]
+    fn a_sub_sense_carries_its_parent_as_context() {
+        let senses = senses(&[
+            record_sense(&["[with prepositional]"]),
+            record_sense(&["[with prepositional]", "about, of, on"]),
+            record_sense(&["[with prepositional]", "on, in"]),
+            record_sense(&["against"]),
+        ]);
+        let lines: Vec<(Option<&str>, &str)> = senses
+            .iter()
+            .map(|s| (s.context.as_deref(), s.gloss.as_str()))
+            .collect();
+        assert_eq!(
+            lines,
+            [
+                (Some("[with prepositional]"), "about, of, on"),
+                (Some("[with prepositional]"), "on, in"),
+                (None, "against"),
+            ]
         );
     }
 }

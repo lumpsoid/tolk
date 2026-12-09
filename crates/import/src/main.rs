@@ -1,10 +1,10 @@
 use std::fs::File;
 use std::io::BufReader;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
-use tolk_import::kaikki;
+use tolk_import::kaikki::{self, ImportError, Imported};
 use tolk_pack::{Language, PackInfo, PackWriter};
 
 #[derive(Parser)]
@@ -36,6 +36,27 @@ enum Command {
         #[arg(long)]
         source_version: String,
     },
+    /// English Wiktionary's translation tables into one language, from kaikki.org's English
+    /// extract: English headwords glossed in that language.
+    KaikkiTranslations {
+        /// The English extract, JSON lines.
+        #[arg(long)]
+        input: PathBuf,
+        /// The pack to write; must not exist.
+        #[arg(long)]
+        output: PathBuf,
+        /// The language translated into, as kaikki writes it (`ru`, `sh`).
+        #[arg(long)]
+        target: String,
+        /// The pack's stable id (`kaikki-en-ru`).
+        #[arg(long)]
+        id: String,
+        #[arg(long)]
+        title: String,
+        /// The extract's date (`2026-10-30`).
+        #[arg(long)]
+        source_version: String,
+    },
 }
 
 fn main() -> ExitCode {
@@ -49,7 +70,7 @@ fn main() -> ExitCode {
 }
 
 fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
-    match cli.command {
+    let imported = match cli.command {
         Command::Kaikki {
             input,
             output,
@@ -59,24 +80,77 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             source_version,
         } => {
             let language = Language::parse(&language)?;
-            let info = PackInfo {
+            let info = kaikki_info(
                 id,
                 title,
-                headword_language: language.clone(),
-                gloss_language: Language::parse("en")?,
-                source: "kaikki.org, English Wiktionary".to_owned(),
+                language.clone(),
+                Language::parse("en")?,
                 source_version,
-                license: "CC BY-SA 4.0 and GFDL".to_owned(),
-                attribution: "Wiktionary contributors (https://en.wiktionary.org), extracted by \
-                              Wiktextract (https://kaikki.org)"
-                    .to_owned(),
-            };
-            let mut writer = PackWriter::create(&output, &info)?;
-            let input = BufReader::new(File::open(&input)?);
-            let imported = kaikki::import(input, &language, &mut writer)?;
-            writer.finish()?;
-            eprintln!("{} entries, {} skipped", imported.entries, imported.skipped);
-            Ok(())
+            );
+            write(&output, &info, |writer| {
+                kaikki::import(open(&input)?, &language, writer)
+            })?
         }
+        Command::KaikkiTranslations {
+            input,
+            output,
+            target,
+            id,
+            title,
+            source_version,
+        } => {
+            let target = Language::parse(&target)?;
+            let info = kaikki_info(
+                id,
+                title,
+                Language::parse("en")?,
+                target.clone(),
+                source_version,
+            );
+            write(&output, &info, |writer| {
+                kaikki::import_translations(open(&input)?, &target, writer)
+            })?
+        }
+    };
+    eprintln!("{} entries, {} skipped", imported.entries, imported.skipped);
+    Ok(())
+}
+
+fn kaikki_info(
+    id: String,
+    title: String,
+    headword_language: Language,
+    gloss_language: Language,
+    source_version: String,
+) -> PackInfo {
+    PackInfo {
+        id,
+        title,
+        headword_language,
+        gloss_language,
+        source: "kaikki.org, English Wiktionary".to_owned(),
+        source_version,
+        license: "CC BY-SA 4.0 and GFDL".to_owned(),
+        attribution: "Wiktionary contributors (https://en.wiktionary.org), extracted by \
+                      Wiktextract (https://kaikki.org)"
+            .to_owned(),
     }
+}
+
+fn open(path: &Path) -> Result<BufReader<File>, ImportError> {
+    File::open(path)
+        .map(BufReader::new)
+        .map_err(|source| ImportError::Read { line: 0, source })
+}
+
+/// Writes the pack at `output` with `import`, and finishes it.
+fn write(
+    output: &Path,
+    info: &PackInfo,
+    import: impl FnOnce(&mut PackWriter) -> Result<Imported, ImportError>,
+) -> Result<Imported, Box<dyn std::error::Error>> {
+    let mut writer = PackWriter::create(output, info)?;
+    let imported = import(&mut writer)?;
+    writer.finish()?;
+    Ok(imported)
 }

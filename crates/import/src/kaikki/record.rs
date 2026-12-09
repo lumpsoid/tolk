@@ -23,6 +23,9 @@ pub(super) struct Record {
     pub derived: Vec<RecordLink>,
     #[serde(default)]
     pub related: Vec<RecordLink>,
+    /// Where older dumps keep translations; current ones keep them on the senses.
+    #[serde(default)]
+    pub translations: Vec<RecordTranslation>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -42,6 +45,21 @@ pub(super) struct RecordSense {
     pub synonyms: Vec<RecordLink>,
     #[serde(default)]
     pub antonyms: Vec<RecordLink>,
+    #[serde(default)]
+    pub translations: Vec<RecordTranslation>,
+}
+
+/// One word of a translation table, in one language, for one meaning.
+#[derive(Debug, Deserialize)]
+pub(super) struct RecordTranslation {
+    pub lang_code: Option<String>,
+    /// What older dumps call `lang_code`.
+    pub code: Option<String>,
+    pub word: Option<String>,
+    /// The meaning being translated (`an attempt to find something`).
+    pub sense: Option<String>,
+    /// When the word fits (`of a wanted criminal or a missing person`).
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]

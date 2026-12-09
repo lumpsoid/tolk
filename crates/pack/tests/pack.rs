@@ -29,6 +29,7 @@ fn sobaka() -> Entry {
         }],
         senses: vec![
             Sense {
+                context: None,
                 gloss: "dog".to_owned(),
                 labels: vec![],
                 examples: vec![Example {
@@ -38,6 +39,7 @@ fn sobaka() -> Entry {
                 see: None,
             },
             Sense {
+                context: None,
                 gloss: "scoundrel".to_owned(),
                 labels: vec!["colloquial".to_owned(), "derogatory".to_owned()],
                 examples: vec![],
@@ -62,7 +64,8 @@ fn sobaki() -> Entry {
         part_of_speech: None,
         pronunciations: vec![],
         senses: vec![Sense {
-            gloss: "genitive singular of соба́ка".to_owned(),
+            context: Some("inflection of соба́ка".to_owned()),
+            gloss: "genitive singular".to_owned(),
             labels: vec![],
             examples: vec![],
             see: Some("собака".to_owned()),
@@ -171,4 +174,13 @@ fn an_existing_file_is_not_overwritten() {
         PackWriter::create(&path, &info()),
         Err(PackError::Exists(_))
     ));
+}
+
+#[test]
+fn the_summary_is_the_first_sense_with_its_context() {
+    assert_eq!(sobaka().summary().as_deref(), Some("dog"));
+    assert_eq!(
+        sobaki().summary().as_deref(),
+        Some("inflection of соба́ка: genitive singular")
+    );
 }
