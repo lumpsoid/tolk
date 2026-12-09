@@ -1,5 +1,9 @@
 # tolk
 
+Offline dictionary: a Rust core with a Flutter head (linux and android first). Dictionary data is
+imported from kaikki.org (Wiktionary extracts) into Tolk's own pack format; the UI renders the
+core's structured entries, never source HTML. Languages: English, Serbian, Russian.
+
 ## Repo overrides
 
 - Tasks live in git-task (`git task`, stored under `refs/tasks/index`), not in
@@ -143,3 +147,34 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
 - <date>: <sha> <subject>; <what was learned>
 ```
 <!-- agent-kit:rules end -->
+
+## Layout
+- Cargo workspace (edition 2024, resolver 3). Core crates go under `crates/`; none yet. No crates
+  are shared with other projects.
+- `gui/`: the Flutter head, platforms linux and android only. App id `io.github.lumpsoid.tolk`.
+- `gui/native/bridge` (crate `bridge`, a member of the root workspace) is the one Rust bridge,
+  flutter_rust_bridge 2.13.0, built by the native-assets hook `gui/hook/build.dart` with the
+  toolchain pinned in its `rust-toolchain.toml`.
+- Bridge shape: Rust owns state; Dart holds no business logic. Each screen has one opaque
+  controller, created with the screen and `close()`d before `dispose()`. Intents are
+  `#[frb(sync)]` methods that return whether the view changed; Dart pulls `view()`. A controller
+  with async work (downloads, imports) also exposes `changes()`, a `Stream<void>` that ticks when
+  that work lands. Async lives only inside the core.
+- `.github/workflows/`: `ci.yml` runs the Rust and Flutter gates, including the live integration
+  test under xvfb; `gui.yml` builds the android APK (debug key) and linux x64/arm64 tarballs.
+  Toolchain pins (`RUST_VERSION`, `FLUTTER_VERSION`) sit at the top of both files and move
+  together with the channel in `gui/native/bridge/rust-toolchain.toml`.
+
+## Commands (repo root)
+- `cargo fmt --check`
+- `agent-gated cargo clippy --workspace --all-targets -- -D warnings`
+- `agent-gated cargo test --workspace`
+- GUI (in `gui/`): `flutter_rust_bridge_codegen generate` after changing `native/bridge/src/api/`.
+  Its output is committed (`lib/src/rust/` and `native/bridge/src/frb_generated.rs`), so
+  regenerate and commit it with the API change. The codegen is pinned to 2.13.0, like the
+  `bridge` crate and `pubspec.yaml`, and installs with
+  `cargo binstall flutter_rust_bridge_codegen@2.13.0`.
+- Then `dart format lib test integration_test`, `agent-gated flutter analyze` and
+  `agent-gated flutter test`. Heavy commands go through `agent-gated` on this machine.
+- Live (real bridge): `agent-gated xvfb-run -a flutter test integration_test -d linux`.
+- Android builds are checked in CI, not locally.

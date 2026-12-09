@@ -1,0 +1,26 @@
+[package]
+# The flutter_rust_bridge (frb) crate of the Flutter head, built by frb's native-assets hook
+# (`gui/hook/build.dart`).
+name = "bridge"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+[lib]
+# `lib` for tests; native assets needs `cdylib` and `staticlib`.
+crate-type = ["lib", "cdylib", "staticlib"]
+
+# No panics in the bridge: a panic would leave Dart waiting. Return `Result`.
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+wildcard_imports = "deny"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
+
+[dependencies]
+# Exact pin: the codegen checks a content hash against the runtime, so crate, Dart package and
+# codegen binary must all be 2.13.0.
+flutter_rust_bridge = "=2.13.0"
