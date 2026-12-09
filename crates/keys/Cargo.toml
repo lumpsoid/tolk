@@ -1,0 +1,11 @@
+[package]
+# The one rule that turns text into a search key, shared by the importers (keys written into a
+# pack) and the lookup (keys made from what the user typed), so the two always agree.
+name = "tolk-keys"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+[dependencies]
+tolk-pack = { path = "../pack" }
+unicode-normalization = { workspace = true }
