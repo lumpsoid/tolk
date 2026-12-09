@@ -1,5 +1,6 @@
 mod entry;
 mod entry_id;
+mod entry_preview;
 mod example;
 mod form;
 mod key;
@@ -11,6 +12,7 @@ mod sense;
 
 pub use entry::Entry;
 pub use entry_id::EntryId;
+pub use entry_preview::EntryPreview;
 pub use example::Example;
 pub use form::Form;
 pub use key::{Key, KeyKind};

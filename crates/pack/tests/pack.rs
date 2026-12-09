@@ -2,8 +2,8 @@ use std::path::Path;
 
 use rusqlite::Connection;
 use tolk_pack::{
-    Entry, Example, Form, Key, KeyKind, Language, Pack, PackError, PackInfo, PackWriter,
-    Pronunciation, Related, Relation, Sense,
+    Entry, EntryPreview, Example, Form, Key, KeyKind, Language, Pack, PackError, PackInfo,
+    PackWriter, Pronunciation, Related, Relation, Sense,
 };
 
 fn info() -> PackInfo {
@@ -133,6 +133,97 @@ fn a_key_leads_to_every_entry_headwords_first() {
     assert_eq!(pack.entry(found[0].0).unwrap(), Some(sobaki()));
     assert_eq!(pack.entry(found[1].0).unwrap(), Some(sobaka()));
     assert!(pack.entries_for("кошка").unwrap().is_empty());
+}
+
+#[test]
+fn a_prefix_leads_to_the_entries_of_every_key_it_starts() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.pack");
+    write(&path);
+
+    let pack = Pack::open(&path).unwrap();
+    let kinds = |prefix: &str, limit: usize| -> Vec<KeyKind> {
+        let found = pack.entries_with_prefix(prefix, limit).unwrap();
+        found.iter().map(|(_, kind)| *kind).collect()
+    };
+    // собака, then собаки's headword and form keys, in key order.
+    assert_eq!(
+        kinds("соба", 10),
+        [KeyKind::Headword, KeyKind::Form, KeyKind::Headword]
+    );
+    assert_eq!(kinds("собаки", 10), [KeyKind::Form, KeyKind::Headword]);
+    assert_eq!(kinds("соба", 1), [KeyKind::Headword]);
+    assert!(kinds("собакa", 10).is_empty());
+}
+
+#[test]
+fn a_preview_is_what_a_result_list_shows() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.pack");
+    write(&path);
+
+    let pack = Pack::open(&path).unwrap();
+    let (id, _) = pack.entries_for("собака").unwrap()[0];
+    assert_eq!(
+        pack.preview(id).unwrap(),
+        Some(EntryPreview {
+            headword: "соба́ка".to_owned(),
+            part_of_speech: Some("noun".to_owned()),
+            summary: Some("dog".to_owned()),
+        })
+    );
+}
+
+#[test]
+fn the_keys_an_automaton_matches_are_found() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.pack");
+    write(&path);
+
+    let pack = Pack::open(&path).unwrap();
+    let subsequence = |text| fst::automaton::Subsequence::new(text);
+    assert_eq!(
+        pack.keys_matching(subsequence("сбк"), 10),
+        ["собака", "собаки"]
+    );
+    assert_eq!(pack.keys_matching(subsequence("сбк"), 1), ["собака"]);
+    assert_eq!(pack.keys_matching(subsequence("ки"), 10), ["собаки"]);
+    assert!(pack.keys_matching(subsequence("кошка"), 10).is_empty());
+}
+
+#[test]
+fn bodies_compressed_with_a_trained_dictionary_read_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.pack");
+    let entry = |n: usize| Entry {
+        headword: format!("собака{n}"),
+        senses: vec![Sense {
+            gloss: format!("dog number {n}"),
+            ..sobaka().senses[0].clone()
+        }],
+        ..sobaka()
+    };
+    let mut writer = PackWriter::create(&path, &info()).unwrap();
+    for n in 0..2000 {
+        let text = format!("собака{n}");
+        writer
+            .add(&entry(n), &[key(&text, KeyKind::Headword)])
+            .unwrap();
+    }
+    writer.finish().unwrap();
+
+    let dictionary: i64 = Connection::open(&path)
+        .unwrap()
+        .query_row("SELECT length(body_dictionary) FROM derived", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    assert!(dictionary > 0);
+    let pack = Pack::open(&path).unwrap();
+    for n in [0, 777, 1999] {
+        let (id, _) = pack.entries_for(&format!("собака{n}")).unwrap()[0];
+        assert_eq!(pack.entry(id).unwrap(), Some(entry(n)));
+    }
 }
 
 #[test]

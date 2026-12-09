@@ -170,9 +170,12 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
 - `crates/pack` (`tolk-pack`): Tolk's dictionary format. `src/model/` is the entry model the app
   shows (one file per model), designed from the app's side, not from any source: each source's
   importer maps into it. A pack is one direction (headword language -> gloss language) in one
-  SQLite file: an `info` row, `entries` (postcard body plus the columns a result list shows) and
-  `keys` (normalized text -> entry, headword or form). The pack stores keys as given and never
-  normalizes. `FORMAT_VERSION` is `PRAGMA user_version`, set only when the writer finishes;
+  SQLite file: an `info` row, `entries` (postcard body, zstd-compressed with a dictionary trained
+  on the pack's own bodies, plus the columns a result list shows), `keys` (normalized text ->
+  entry, headword or form) and a `derived` row the writer makes in `finish` (the zstd dictionary
+  and an fst set of every distinct key). The pack stores keys as given and never normalizes;
+  `Pack::keys_matching` takes any fst `Automaton`, so what counts as near a query is the
+  lookup's to decide. `FORMAT_VERSION` is `PRAGMA user_version`, set only when the writer finishes;
   any change to the tables or the entry encoding bumps it, and packs are rebuilt, never migrated.
 - `gui/`: the Flutter head, platforms linux and android only. App id `io.github.lumpsoid.tolk`.
 - `gui/native/bridge` (crate `bridge`, a member of the root workspace) is the one Rust bridge,
