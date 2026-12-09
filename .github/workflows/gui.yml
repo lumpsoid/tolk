@@ -64,10 +64,11 @@ jobs:
         with:
           toolchain: ${{ env.RUST_VERSION }}
       - uses: Swatinem/rust-cache@v2
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+      # From the git tag: Flutter publishes no linux arm64 SDK archive, so flutter-action
+      # cannot install it there.
+      - run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get
       - run: flutter build linux --release
       - run: tar -C build/linux/${{ matrix.arch }}/release/bundle -czf tolk-linux-${{ matrix.arch }}.tar.gz .
