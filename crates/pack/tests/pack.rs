@@ -1,0 +1,174 @@
+use std::path::Path;
+
+use rusqlite::Connection;
+use tolk_pack::{
+    Entry, Example, Form, Key, KeyKind, Language, Pack, PackError, PackInfo, PackWriter,
+    Pronunciation, Related, Relation, Sense,
+};
+
+fn info() -> PackInfo {
+    PackInfo {
+        id: "test-ru-en".to_owned(),
+        title: "Russian-English (test)".to_owned(),
+        headword_language: Language::parse("ru").unwrap(),
+        gloss_language: Language::parse("en").unwrap(),
+        source: "hand-written".to_owned(),
+        source_version: "2026-12-09".to_owned(),
+        license: "CC BY-SA 4.0".to_owned(),
+        attribution: "Wiktionary contributors".to_owned(),
+    }
+}
+
+fn sobaka() -> Entry {
+    Entry {
+        headword: "соба́ка".to_owned(),
+        part_of_speech: Some("noun".to_owned()),
+        pronunciations: vec![Pronunciation {
+            ipa: "[sɐˈbakə]".to_owned(),
+            labels: vec![],
+        }],
+        senses: vec![
+            Sense {
+                gloss: "dog".to_owned(),
+                labels: vec![],
+                examples: vec![Example {
+                    text: "Соба́ка ла́ет.".to_owned(),
+                    translation: Some("The dog barks.".to_owned()),
+                }],
+                see: None,
+            },
+            Sense {
+                gloss: "scoundrel".to_owned(),
+                labels: vec!["colloquial".to_owned(), "derogatory".to_owned()],
+                examples: vec![],
+                see: None,
+            },
+        ],
+        forms: vec![Form {
+            text: "соба́ки".to_owned(),
+            labels: vec!["genitive".to_owned(), "singular".to_owned()],
+        }],
+        related: vec![Related {
+            relation: Relation::Synonym,
+            headword: "пёс".to_owned(),
+        }],
+        etymology: Some("From Old East Slavic собака.".to_owned()),
+    }
+}
+
+fn sobaki() -> Entry {
+    Entry {
+        headword: "соба́ки".to_owned(),
+        part_of_speech: None,
+        pronunciations: vec![],
+        senses: vec![Sense {
+            gloss: "genitive singular of соба́ка".to_owned(),
+            labels: vec![],
+            examples: vec![],
+            see: Some("собака".to_owned()),
+        }],
+        forms: vec![],
+        related: vec![],
+        etymology: None,
+    }
+}
+
+fn key(text: &str, kind: KeyKind) -> Key {
+    Key {
+        text: text.to_owned(),
+        kind,
+    }
+}
+
+fn write(path: &Path) {
+    let mut writer = PackWriter::create(path, &info()).unwrap();
+    writer
+        .add(
+            &sobaka(),
+            &[
+                key("собака", KeyKind::Headword),
+                key("собаки", KeyKind::Form),
+            ],
+        )
+        .unwrap();
+    // The same key twice for one entry is kept once.
+    writer
+        .add(
+            &sobaki(),
+            &[
+                key("собаки", KeyKind::Headword),
+                key("собаки", KeyKind::Headword),
+            ],
+        )
+        .unwrap();
+    writer.finish().unwrap();
+}
+
+#[test]
+fn entries_and_info_read_back_as_written() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.pack");
+    write(&path);
+
+    let pack = Pack::open(&path).unwrap();
+    assert_eq!(pack.info(), &info());
+    let found = pack.entries_for("собака").unwrap();
+    assert_eq!(found.len(), 1);
+    assert_eq!(pack.entry(found[0].0).unwrap(), Some(sobaka()));
+}
+
+#[test]
+fn a_key_leads_to_every_entry_headwords_first() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.pack");
+    write(&path);
+
+    let pack = Pack::open(&path).unwrap();
+    let found = pack.entries_for("собаки").unwrap();
+    let kinds: Vec<KeyKind> = found.iter().map(|(_, kind)| *kind).collect();
+    assert_eq!(kinds, [KeyKind::Headword, KeyKind::Form]);
+    assert_eq!(pack.entry(found[0].0).unwrap(), Some(sobaki()));
+    assert_eq!(pack.entry(found[1].0).unwrap(), Some(sobaka()));
+    assert!(pack.entries_for("кошка").unwrap().is_empty());
+}
+
+#[test]
+fn an_unfinished_pack_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.pack");
+    let mut writer = PackWriter::create(&path, &info()).unwrap();
+    writer
+        .add(&sobaka(), &[key("собака", KeyKind::Headword)])
+        .unwrap();
+    drop(writer);
+
+    assert!(matches!(Pack::open(&path), Err(PackError::Unfinished)));
+}
+
+#[test]
+fn a_pack_of_another_format_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.pack");
+    write(&path);
+    Connection::open(&path)
+        .unwrap()
+        .pragma_update(None, "user_version", 99)
+        .unwrap();
+
+    assert!(matches!(
+        Pack::open(&path),
+        Err(PackError::UnsupportedFormat { found: 99 })
+    ));
+}
+
+#[test]
+fn an_existing_file_is_not_overwritten() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.pack");
+    write(&path);
+
+    assert!(matches!(
+        PackWriter::create(&path, &info()),
+        Err(PackError::Exists(_))
+    ));
+}
