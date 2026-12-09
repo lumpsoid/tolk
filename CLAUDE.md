@@ -177,6 +177,11 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   `Pack::keys_matching` takes any fst `Automaton`, so what counts as near a query is the
   lookup's to decide. `FORMAT_VERSION` is `PRAGMA user_version`, set only when the writer finishes;
   any change to the tables or the entry encoding bumps it, and packs are rebuilt, never migrated.
+- `crates/lookup` (`tolk-lookup`): the lookup engine. `Lookup::new(packs)` and
+  `search(query, limit) -> Vec<Hit>` (pack id, entry id, `EntryPreview`, `MatchKind`), keyed per
+  pack with its headword language and ranked exact > folded > form > prefix > fuzzy. Exact
+  ignores only stress marks. Typos (`typos.rs`): none up to 3 characters, one up to 7, two past
+  that, never in the first letter (which keeps the fst walk to tens of microseconds).
 - `gui/`: the Flutter head, platforms linux and android only. App id `io.github.lumpsoid.tolk`.
 - `gui/native/bridge` (crate `bridge`, a member of the root workspace) is the one Rust bridge,
   flutter_rust_bridge 2.13.0, built by the native-assets hook `gui/hook/build.dart` with the
@@ -202,5 +207,7 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   `cargo binstall flutter_rust_bridge_codegen@2.13.0`.
 - Then `dart format lib test integration_test`, `agent-gated flutter analyze` and
   `agent-gated flutter test`. Heavy commands go through `agent-gated` on this machine.
+- Lookup bench on real packs (not in the repo; see task 04 to rebuild them):
+  `agent-gated cargo run --release -p tolk-lookup --example bench -- <pack>... [-- <query>...]`.
 - Live (real bridge): `agent-gated xvfb-run -a flutter test integration_test -d linux`.
 - Android builds are checked in CI, not locally.
