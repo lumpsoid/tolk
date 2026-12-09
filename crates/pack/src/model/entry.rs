@@ -19,8 +19,8 @@ pub struct Entry {
 }
 
 impl Entry {
-    /// The one line a result list shows under the headword: the first sense's gloss.
-    pub fn summary(&self) -> Option<&str> {
-        self.senses.first().map(|sense| sense.gloss.as_str())
+    /// The one line a result list shows under the headword: the first sense, with its context.
+    pub fn summary(&self) -> Option<String> {
+        self.senses.first().map(Sense::line)
     }
 }
