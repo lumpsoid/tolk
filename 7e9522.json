@@ -2,7 +2,7 @@
   "_meta": {
     "deleted": null,
     "fields": {
-      "body": "2026-12-09T18:29:52.159270+00:00",
+      "body": "2026-12-09T21:44:26.213396+00:00",
       "status": "2026-12-09T18:29:52.159270+00:00",
       "title": "2026-12-09T18:29:52.159270+00:00"
     },
@@ -14,7 +14,7 @@
     },
     "v": 2
   },
-  "body": "# Task 05: Lookup engine\nMeta: v1-meta \u00b7 Status: **todo**\n\n## Goal\nGiven a query, return ranked results across all installed packs, fast enough to run inline in a sync bridge call while typing.\n\n## Decided\n- Prefix search, diacritic/case/script-folded match, typo tolerance (fst Levenshtein), inflected form -> lemma.\n- Ranking: exact > folded exact > form-of > prefix > fuzzy.\n- Pure over an opened pack set; no I/O beyond the memory-mapped packs.\n\n## Non-goals (follow-ups)\nFull-text search in definitions (FTS5), reverse lookup.\n\n## Acceptance criteria\n- [ ] Tests over a fixture pack for each match kind and the ranking\n- [ ] A bench: prefix lookup on the full Russian pack well under 1 ms on the dev machine",
+  "body": "# Task 05: Lookup engine\nMeta: v1-meta \u00b7 Status: **todo**\n\n## Goal\nGiven a query, return ranked results across all installed packs, fast enough to run inline in a sync bridge call while typing.\n\n## Decided\n- Prefix search, diacritic/case/script-folded match, typo tolerance (fst Levenshtein), inflected form -> lemma.\n- Ranking: exact > folded exact > form-of > prefix > fuzzy.\n- Pure over an opened pack set; no I/O beyond reading the packs.\n\n## Where things stand (2026-12-09)\n- Packs are SQLite (tolk-pack, FORMAT_VERSION 2): `entries` (postcard body + headword, part_of_speech, summary columns) and `keys` (key, entry_id, kind Headword|Form; primary key (key, entry_id, kind), WITHOUT ROWID).\n- `Pack` has `open`, `info`, `entry(id)` and `entries_for(key)`: exact key only, headwords first. No prefix or fuzzy API yet. `Pack` holds a rusqlite `Connection` (Send, not Sync).\n- Keys come from `tolk_keys::key(text, &language)`; the query must be keyed per pack with that pack's `headword_language`.\n- \"exact > folded exact\" needs the query compared with the entry's display headword (keys are folded): the `headword` column has it without decoding the body.\n\n## Open (decide first)\n- Typo tolerance: an fst over the keys, stored in the pack (format 3) or built at open (startup cost on 1.5 M Russian keys)? Prefix alone can be a range query on `keys` (`key >= q AND key < q || char::MAX`).\n- Pack size (meta follow-up 04): the Russian pack is 288 MB, entry bodies repeat label strings. Intern labels / compress bodies in the same format bump?\n- Where the engine lives: a new crate (`tolk-lookup`) over `tolk-pack` + `tolk-keys`, used by the bridge.\n- Result shape for the search screen (08): headword, part of speech, summary, pack, match kind; how many per query.\n\n## Non-goals (follow-ups)\nFull-text search in definitions (FTS5), reverse lookup.\n\n## Acceptance criteria\n- [ ] Tests over a fixture pack for each match kind and the ranking\n- [ ] A bench: prefix lookup on the full Russian pack well under 1 ms on the dev machine",
   "created": "2026-12-09T18:29:52.159270+00:00",
   "id": "7e9522",
   "status": "open",
@@ -22,5 +22,5 @@
     "v1"
   ],
   "title": "v1-05-lookup-engine",
-  "updated": "2026-12-09T18:29:52.159270+00:00"
+  "updated": "2026-12-09T21:44:26.213396+00:00"
 }
