@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "deleted": null,
+    "fields": {
+      "body": "2026-12-09T18:29:52.319917+00:00",
+      "status": "2026-12-09T18:29:52.319917+00:00",
+      "title": "2026-12-09T18:29:52.319917+00:00"
+    },
+    "tags": {
+      "v1": [
+        "2026-12-09T18:29:52.319917+00:00",
+        false
+      ]
+    },
+    "v": 2
+  },
+  "body": "# Task 07: Pack manager in the app\nMeta: v1-meta \u00b7 Status: **todo**\n\n## Goal\nA packs screen: see the catalog, download, verify, install, remove packs. Offline after that.\n\n## Decided\n- PacksController: sync intents (refresh, install, remove, cancel); downloads run async in the core and tick changes(); view carries per-pack state and progress.\n- Verify sha256 before install; install is atomic (download to temp, rename).\n- Network and filesystem behind ports so the machine is tested with fakes.\n\n## Acceptance criteria\n- [ ] Machine tests with a fake catalog/downloader: success, checksum failure, cancel, remove\n- [ ] On linux, installing a real pack makes it searchable",
+  "created": "2026-12-09T18:29:52.319917+00:00",
+  "id": "76a249",
+  "status": "open",
+  "tags": [
+    "v1"
+  ],
+  "title": "v1-07-pack-manager-in-app",
+  "updated": "2026-12-09T18:29:52.319917+00:00"
+}
