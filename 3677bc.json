@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "deleted": null,
+    "fields": {
+      "body": "2026-12-09T18:29:52.238912+00:00",
+      "status": "2026-12-09T18:29:52.238912+00:00",
+      "title": "2026-12-09T18:29:52.238912+00:00"
+    },
+    "tags": {
+      "v1": [
+        "2026-12-09T18:29:52.238912+00:00",
+        false
+      ]
+    },
+    "v": 2
+  },
+  "body": "# Task 06: Pack pipeline on GitHub\nMeta: v1-meta \u00b7 Status: **todo**\n\n## Goal\nPacks are built and hosted for free on GitHub, with no user hardware involved.\n\n## Decided\n- Scheduled GitHub Actions workflow: download kaikki extracts, run tolk-import, publish packs as release assets plus a catalog.json (pack id, languages, version, size, sha256, URL, attribution).\n- The app reads the catalog from one fixed URL.\n\n## Open (decide first)\n- Separate data repo (recommended: lumpsoid/tolk-data) vs releases in the tolk repo. For a separate repo: data is CC BY-SA while the app is 0BSD (clean license split), weekly data releases don't bury app releases, schedules are independent. Cost: the data workflow checks out tolk at a pinned tag to build the importer.\n- Rebuild cadence (kaikki updates roughly weekly; monthly is likely enough).\n\n## Acceptance criteria\n- [ ] Workflow run publishes the three packs and catalog.json\n- [ ] Each asset is under the 2 GiB release-asset limit",
+  "created": "2026-12-09T18:29:52.238912+00:00",
+  "id": "3677bc",
+  "status": "open",
+  "tags": [
+    "v1"
+  ],
+  "title": "v1-06-pack-pipeline-on-github",
+  "updated": "2026-12-09T18:29:52.238912+00:00"
+}
