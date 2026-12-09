@@ -164,6 +164,11 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   kaikki-translations --input <English jsonl> --target <ru|sh> ...` makes an English-to-target
   pack from the translation tables (`translations.rs`): one sense per table, its heading as the
   sense's `context`, main meaning (largest table across all languages) first.
+  `tolk-import publish --output <dir> --base-url <url> <pack>...` readies finished packs for
+  download (`publish.rs`): each as `<id>.pack.zst` (zstd level 19) plus `catalog.json`, a
+  `tolk_pack::Catalog` (format version; per pack its `PackInfo`, URL, download size and sha256,
+  unpacked size). The data repo lumpsoid/tolk-data runs it monthly and releases the result;
+  the app reads `releases/latest/download/catalog.json` there.
 - `fixtures/kaikki/`: a few unedited kaikki lines per language for the importer's tests. Their
   content is CC BY-SA / GFDL (see `fixtures/README.md`), not 0BSD. Tests read them via
   `concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/kaikki/<file>")`.
