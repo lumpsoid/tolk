@@ -2,7 +2,7 @@
   "_meta": {
     "deleted": null,
     "fields": {
-      "body": "2026-12-09T18:29:51.929163+00:00",
+      "body": "2026-12-09T18:53:35.415143+00:00",
       "status": "2026-12-09T18:29:51.929163+00:00",
       "title": "2026-12-09T18:29:51.929163+00:00"
     },
@@ -14,7 +14,7 @@
     },
     "v": 2
   },
-  "body": "# Task 02: Entry model and pack format\nMeta: v1-meta \u00b7 Status: **todo**\n\n## Goal\nOur own structured entry model and an on-disk pack format the app reads; the UI renders only this model, never source HTML.\n\n## Decided\n- Entry: headword, language, part of speech, senses -> glosses, examples, tags; forms (inflections); IPA / pronunciation; translations; etymology optional.\n- Pack: one file per dictionary (SQLite for entries + fst map of normalized keys -> entry ids), with metadata: id, languages, source, source date, format version, license and attribution text.\n- Packs are read-only and replaceable; user data lives elsewhere (task 10).\n\n## Open (decide first)\n- Serialization of an entry inside SQLite (columns vs one compact blob, e.g. postcard/zstd).\n- One pack per Wiktionary language section, or per direction?\n- Pack format versioning: app refuses newer, how older ones migrate (likely: re-download).\n\n## Acceptance criteria\n- [ ] Round-trip test: write a pack from in-memory entries, open it, read them back equal\n- [ ] Attribution metadata required by the writer",
+  "body": "# Task 02: Entry model and pack format\nMeta: v1-meta \u00b7 Status: **in progress**\n\n## Goal\nOur own structured entry model and an on-disk pack format the app reads; the UI renders only this model, never source HTML.\n\n## Decided\n- Entry: headword, language, part of speech, senses -> glosses, examples, tags; forms (inflections); IPA / pronunciation; translations; etymology optional.\n- Pack: one file per dictionary (SQLite for entries + fst map of normalized keys -> entry ids), with metadata: id, languages, source, source date, format version, license and attribution text.\n- Packs are read-only and replaceable; user data lives elsewhere (task 10).\n\n## Open (decide first)\n- Serialization of an entry inside SQLite (columns vs one compact blob, e.g. postcard/zstd).\n- One pack per Wiktionary language section, or per direction?\n- Pack format versioning: app refuses newer, how older ones migrate (likely: re-download).\n\n## Acceptance criteria\n- [ ] Round-trip test: write a pack from in-memory entries, open it, read them back equal\n- [ ] Attribution metadata required by the writer",
   "created": "2026-12-09T18:29:51.929163+00:00",
   "id": "d118cd",
   "status": "open",
@@ -22,5 +22,5 @@
     "v1"
   ],
   "title": "v1-02-entry-model-and-pack-format",
-  "updated": "2026-12-09T18:29:51.929163+00:00"
+  "updated": "2026-12-09T18:53:35.415143+00:00"
 }
