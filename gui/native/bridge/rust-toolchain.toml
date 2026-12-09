@@ -1,0 +1,11 @@
+[toolchain]
+# native_toolchain_rust requires an exact channel version/date for reproducible builds.
+# Moves with RUST_VERSION in .github/workflows/*.yml.
+channel = "1.100.0"
+targets = [
+  "aarch64-linux-android",
+  "aarch64-unknown-linux-gnu",
+  "armv7-linux-androideabi",
+  "x86_64-linux-android",
+  "x86_64-unknown-linux-gnu",
+]
