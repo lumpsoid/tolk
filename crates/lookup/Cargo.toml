@@ -1,0 +1,16 @@
+[package]
+# The lookup engine: what the user typed -> ranked entries across the installed packs. Pure over
+# an opened pack set; no I/O beyond reading the packs.
+name = "tolk-lookup"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+[dependencies]
+levenshtein_automata = { workspace = true }
+tolk-keys = { path = "../keys" }
+tolk-pack = { path = "../pack" }
+unicode-normalization = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
