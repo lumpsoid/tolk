@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "deleted": null,
+    "fields": {
+      "body": "2026-12-09T18:29:52.003316+00:00",
+      "status": "2026-12-09T18:29:52.003316+00:00",
+      "title": "2026-12-09T18:29:52.003316+00:00"
+    },
+    "tags": {
+      "v1": [
+        "2026-12-09T18:29:52.003316+00:00",
+        false
+      ]
+    },
+    "v": 2
+  },
+  "body": "# Task 03: Search key normalization\nMeta: v1-meta \u00b7 Status: **todo**\n\n## Goal\nOne pure function from text to search key, used by both the importer and the lookup, so what the user types matches what was indexed.\n\n## Decided\n- Unicode NFD + case folding; diacritics folded for keys only (display keeps them).\n- Russian: drop stress marks (combining acute/grave), \u0435 == \u0451.\n- Serbian: Cyrillic <-> Latin transliteration (incl. digraphs lj, nj, d\u017e) so ku\u0107a finds \u043a\u0443\u045b\u0430 and back.\n- English: plain folding.\n\n## Open (decide first)\n- Does folding \u0161/\u010d/\u0107/\u017e/\u0111 to s/c/c/z/d hurt Serbian precision too much? (likely: exact match ranks first, folded match after)\n\n## Acceptance criteria\n- [ ] Table-driven tests per language, incl. stress marks, \u0451, both Serbian scripts, digraphs",
+  "created": "2026-12-09T18:29:52.003316+00:00",
+  "id": "db9a61",
+  "status": "open",
+  "tags": [
+    "v1"
+  ],
+  "title": "v1-03-key-normalization: folding, stress, sr scripts",
+  "updated": "2026-12-09T18:29:52.003316+00:00"
+}
