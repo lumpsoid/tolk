@@ -151,6 +151,11 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
 ## Layout
 - Cargo workspace (edition 2024, resolver 3). Core crates under `crates/`. No crates are shared
   with other projects.
+- `crates/keys` (`tolk-keys`): `key(text, language)`, the one rule that turns text into a search
+  key. Importers use it for the keys they write, the lookup for what the user typed, so the two
+  agree. Lower case, no diacritics, whitespace collapsed; Serbo-Croatian (`sh`, `sr`, `hr`, `bs`)
+  keys are in Latin whatever the script. Changing it changes every pack's keys: bump
+  `FORMAT_VERSION`.
 - `crates/pack` (`tolk-pack`): Tolk's dictionary format. `src/model/` is the entry model the app
   shows (one file per model), designed from the app's side, not from any source: each source's
   importer maps into it. A pack is one direction (headword language -> gloss language) in one
