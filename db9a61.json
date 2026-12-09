@@ -2,7 +2,7 @@
   "_meta": {
     "deleted": null,
     "fields": {
-      "body": "2026-12-09T20:23:09.218096+00:00",
+      "body": "2026-12-09T20:24:08.054129+00:00",
       "status": "2026-12-09T20:23:09.064982+00:00",
       "title": "2026-12-09T18:29:52.003316+00:00"
     },
@@ -14,7 +14,7 @@
     },
     "v": 2
   },
-  "body": "# Task 03: Search key normalization\nMeta: v1-meta \u00b7 Status: **in progress**\n\n## Goal\nOne pure function from text to search key, used by both the importer and the lookup, so what the user types matches what was indexed.\n\n## Decided\n- Unicode NFD + case folding; diacritics folded for keys only (display keeps them).\n- Russian: drop stress marks (combining acute/grave), \u0435 == \u0451.\n- Serbian: Cyrillic <-> Latin transliteration (incl. digraphs lj, nj, d\u017e) so ku\u0107a finds \u043a\u0443\u045b\u0430 and back.\n- English: plain folding.\n\n## Open (decide first)\n- Does folding \u0161/\u010d/\u0107/\u017e/\u0111 to s/c/c/z/d hurt Serbian precision too much? (likely: exact match ranks first, folded match after)\n\n## Acceptance criteria\n- [ ] Table-driven tests per language, incl. stress marks, \u0451, both Serbian scripts, digraphs",
+  "body": "# Task 03: Search key normalization\nMeta: v1-meta \u00b7 Status: **done (2026-12-09)** \u00b7 Commits: 2d0a854 (merge 2ed0207)\n\n## Goal\nOne pure function from text to search key, used by both the importer and the lookup, so what the user types matches what was indexed.\n\n## Decided\n- Unicode NFD + case folding; diacritics folded for keys only (display keeps them).\n- Russian: drop stress marks (combining acute/grave), \u0435 == \u0451.\n- Serbian: Cyrillic <-> Latin transliteration (incl. digraphs lj, nj, d\u017e) so ku\u0107a finds \u043a\u0443\u045b\u0430 and back.\n- English: plain folding.\n\n## Decided (were open)\n- Fold every diacritic in every language (\u0161->s, \u0439->\u0438, \u0451->\u0435): extra candidates, never a miss; the lookup ranks the exact headword first (05).\n- Serbo-Croatian keys are Latin: Cyrillic transliterated letter by letter (no digraph guessing). Applies to sh, sr, hr, bs. Russian keeps Cyrillic.\n- Crate tolk-keys: key(text, &Language) -> String.\n\n## Acceptance criteria\n- [x] Table-driven tests per language, incl. stress marks, \u0451, both Serbian scripts, digraphs\n\n## Log\n- 2026-12-09: 2d0a854 feat(keys): add the search key rule; 6 table-driven tests, checked they fail when marks are kept.",
   "created": "2026-12-09T18:29:52.003316+00:00",
   "id": "db9a61",
   "status": "doing",
@@ -22,5 +22,5 @@
     "v1"
   ],
   "title": "v1-03-key-normalization: folding, stress, sr scripts",
-  "updated": "2026-12-09T20:23:09.218096+00:00"
+  "updated": "2026-12-09T20:24:08.054129+00:00"
 }
