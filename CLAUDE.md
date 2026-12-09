@@ -156,6 +156,14 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   agree. Lower case, no diacritics, whitespace collapsed; Serbo-Croatian (`sh`, `sr`, `hr`, `bs`)
   keys are in Latin whatever the script. Changing it changes every pack's keys: bump
   `FORMAT_VERSION`.
+- `crates/import` (`tolk-import`): the CLI that turns a source's dump into a pack, run on a
+  desktop or in CI, never in the app. `src/kaikki/`: `record.rs` is the part of a kaikki line
+  it reads (kaikki's field names), `convert.rs` maps a record into the model and its keys.
+  `tolk-import kaikki --input <jsonl> --output <pack> --language <ru|sh|en> --id <id> --title
+  <title> --source-version <date>`.
+- `fixtures/kaikki/`: a few unedited kaikki lines per language for the importer's tests. Their
+  content is CC BY-SA / GFDL (see `fixtures/README.md`), not 0BSD. Tests read them via
+  `concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/kaikki/<file>")`.
 - `crates/pack` (`tolk-pack`): Tolk's dictionary format. `src/model/` is the entry model the app
   shows (one file per model), designed from the app's side, not from any source: each source's
   importer maps into it. A pack is one direction (headword language -> gloss language) in one

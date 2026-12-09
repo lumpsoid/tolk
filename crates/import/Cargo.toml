@@ -1,0 +1,17 @@
+[package]
+# Turns a source's dump into a pack. Runs on a desktop or in CI, never in the app.
+name = "tolk-import"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+[dependencies]
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tolk-keys = { path = "../keys" }
+tolk-pack = { path = "../pack" }
+
+[dev-dependencies]
+tempfile = { workspace = true }
