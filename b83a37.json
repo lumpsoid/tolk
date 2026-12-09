@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "deleted": null,
+    "fields": {
+      "body": "2026-12-09T18:29:52.078944+00:00",
+      "status": "2026-12-09T18:29:52.078944+00:00",
+      "title": "2026-12-09T18:29:52.078944+00:00"
+    },
+    "tags": {
+      "v1": [
+        "2026-12-09T18:29:52.078944+00:00",
+        false
+      ]
+    },
+    "v": 2
+  },
+  "body": "# Task 04: kaikki importer CLI\nMeta: v1-meta \u00b7 Status: **todo**\n\n## Goal\nA CLI (tolk-import) that streams a kaikki.org JSONL extract into a pack (task 02) using the keys of task 03.\n\n## Decided\n- Source: English Wiktionary extracts on kaikki.org: English, Serbo-Croatian, Russian. Gives en->en, sr->en, ru->en, and en->sr / en->ru from translation tables.\n- Streaming parse (no whole-file load); a small checked-in JSONL fixture for tests.\n- Inflected forms are indexed so a form leads to its lemma (task 05).\n- Data is CC BY-SA / GFDL: attribution written into the pack.\n\n## Open (decide first)\n- Serbo-Croatian: keep Croatian/Bosnian-labelled entries or filter by label?\n- en->sr / en->ru: separate packs built from translation tables, or part of the English pack?\n\n## Acceptance criteria\n- [ ] Fixture import produces the expected entries and keys\n- [ ] Full Russian extract imports on the dev machine; time, peak memory and pack size recorded in the log",
+  "created": "2026-12-09T18:29:52.078944+00:00",
+  "id": "b83a37",
+  "status": "open",
+  "tags": [
+    "v1"
+  ],
+  "title": "v1-04-kaikki-importer-cli",
+  "updated": "2026-12-09T18:29:52.078944+00:00"
+}
