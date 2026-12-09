@@ -7,6 +7,7 @@ edition.workspace = true
 publish = false
 
 [dependencies]
+fst = { workspace = true }
 levenshtein_automata = { workspace = true }
 tolk-keys = { path = "../keys" }
 tolk-pack = { path = "../pack" }

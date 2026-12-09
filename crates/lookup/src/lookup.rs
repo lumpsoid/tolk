@@ -11,6 +11,11 @@ use crate::{Hit, MatchKind};
 /// since they come in key order and are then ranked by distance.
 const TYPO_KEYS: usize = 256;
 
+/// How many prefix keys a search reads per result it wants. An entry is often reached by
+/// several keys in a row (`собака`, `собаки`, `собакой`), and a result list cut short by them
+/// would look like the pack had nothing more.
+const PREFIX_KEYS_PER_ENTRY: usize = 4;
+
 /// Every open pack, searched together.
 pub struct Lookup {
     packs: Vec<Pack>,
@@ -59,7 +64,7 @@ impl Lookup {
         found.entries.sort_by_key(|(_, kind)| *kind);
         // Later kinds rank below `limit` earlier ones and would be cut: skip reading them.
         if found.len() < limit {
-            for (id, _) in pack.entries_with_prefix(&key, limit)? {
+            for (id, _) in pack.entries_with_prefix(&key, limit * PREFIX_KEYS_PER_ENTRY)? {
                 found.add(id, MatchKind::Prefix);
             }
         }
@@ -69,7 +74,7 @@ impl Lookup {
             let mut keys: Vec<(u8, String)> = pack
                 .keys_matching(&near, TYPO_KEYS)
                 .into_iter()
-                .map(|typo| (near.eval(&typo).to_u8(), typo))
+                .map(|typo| (near.typos(&typo), typo))
                 .filter(|(distance, _)| *distance > 0)
                 .collect();
             keys.sort();

@@ -186,6 +186,8 @@ fn a_typo_is_forgiven_in_a_long_enough_query() {
             ("пёс", MatchKind::Fuzzy),
         ])
     );
+    // Never in the first letter.
+    assert!(found(&lookup, "аобака", 50).is_empty());
     // Too short for one: `кит` is not `кот`.
     assert!(found(&lookup, "кит", 50).is_empty());
 }
