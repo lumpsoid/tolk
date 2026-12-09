@@ -12,6 +12,10 @@ pub enum PackError {
     /// Made for another version of the format. Packs are rebuilt, not migrated: get it again.
     #[error("pack format {found}, this app reads {}", crate::FORMAT_VERSION)]
     UnsupportedFormat { found: i64 },
+    #[error("zstd: {0}")]
+    Zstd(std::io::Error),
+    #[error("key set: {0}")]
+    KeySet(#[from] fst::Error),
     #[error("the pack is corrupt: {0}")]
     Corrupt(String),
 }

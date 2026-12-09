@@ -8,10 +8,12 @@ edition.workspace = true
 publish = false
 
 [dependencies]
+fst = { workspace = true }
 postcard = { workspace = true }
 rusqlite = { workspace = true }
 serde = { workspace = true }
 thiserror = { workspace = true }
+zstd = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
