@@ -2,7 +2,7 @@
   "_meta": {
     "deleted": null,
     "fields": {
-      "body": "2026-12-09T18:45:19.675643+00:00",
+      "body": "2026-12-09T20:23:08.890921+00:00",
       "status": "2026-12-09T18:39:07.527996+00:00",
       "title": "2026-12-09T18:29:51.855615+00:00"
     },
@@ -14,7 +14,7 @@
     },
     "v": 2
   },
-  "body": "# Task 01: Scaffold\nMeta: v1-meta \u00b7 Status: **in progress** (only CI on GitHub left) \u00b7 Commits: 3dc9355, b622390, 0981aa7 (merge f8f39be)\n\n## Goal\nAn empty app that builds and runs on Linux and Android, with the Rust core behind a sync bridge.\n\n## Decided\n- Cargo workspace, crates under crates/ (tolk-core and friends). No crates shared with buggernaut.\n- gui/ is Flutter, platforms linux + android only.\n- gui/native/bridge is the one bridge crate (member of the root workspace), flutter_rust_bridge pinned (codegen, crate, pubspec on the same version: latest 2.x at scaffold time), built by the native-assets hook gui/hook/build.dart with a pinned rust-toolchain.toml.\n- Bridge shape: one opaque controller per screen; #[frb(sync)] intents that return whether the view changed; view() pulled by Dart; changes() Stream<void> ticks only when async work lands. Dart holds no business logic. Core uses async internally where needed.\n- LICENSE 0BSD. CODE-PRINCIPLES.md provided by the user. CLAUDE.md with stack, layout, gates.\n- CI (.github/workflows): Rust gates (fmt, clippy -D warnings, test) and Flutter gates (analyze, test); builds linux tarball + android APK.\n\n## Acceptance criteria\n- [x] cargo fmt --check, clippy, test green\n- [x] flutter analyze/test green; app launches on linux and shows a value from Rust via a sync call\n- [ ] CI green on GitHub for linux + android\n\n## Log\n- 2026-12-09: 3dc9355 build: scaffold the workspace and the flutter head with its bridge; this machine has `enable-android: false` in the global flutter config, so `flutter create` skips android silently: it was toggled on for the template and back off.\n- 2026-12-09: b622390 ci: run the gates and build android and linux; not run yet: no GitHub remote. Android build is only checked there.\n- 2026-12-09: 0981aa7 docs: describe the layout, bridge shape and gates. Live integration test green locally on linux arm64.\n\n## Non-goals\nAny dictionary logic.",
+  "body": "# Task 01: Scaffold\nMeta: v1-meta \u00b7 Status: **done (2026-12-09)** \u00b7 Commits: 3dc9355, b622390, 0981aa7 (merge f8f39be), 8b4337a\n\n## Goal\nAn empty app that builds and runs on Linux and Android, with the Rust core behind a sync bridge.\n\n## Decided\n- Cargo workspace, crates under crates/ (tolk-core and friends). No crates shared with buggernaut.\n- gui/ is Flutter, platforms linux + android only.\n- gui/native/bridge is the one bridge crate (member of the root workspace), flutter_rust_bridge pinned (codegen, crate, pubspec on the same version: latest 2.x at scaffold time), built by the native-assets hook gui/hook/build.dart with a pinned rust-toolchain.toml.\n- Bridge shape: one opaque controller per screen; #[frb(sync)] intents that return whether the view changed; view() pulled by Dart; changes() Stream<void> ticks only when async work lands. Dart holds no business logic. Core uses async internally where needed.\n- LICENSE 0BSD. CODE-PRINCIPLES.md provided by the user. CLAUDE.md with stack, layout, gates.\n- CI (.github/workflows): Rust gates (fmt, clippy -D warnings, test) and Flutter gates (analyze, test); builds linux tarball + android APK.\n\n## Acceptance criteria\n- [x] cargo fmt --check, clippy, test green\n- [x] flutter analyze/test green; app launches on linux and shows a value from Rust via a sync call\n- [x] CI green on GitHub for linux + android (runs 48381442183, 48381442269: android APKs, linux x64 + arm64 tarballs)\n\n## Log\n- 2026-12-09: 3dc9355 build: scaffold the workspace and the flutter head with its bridge; this machine has `enable-android: false` in the global flutter config, so `flutter create` skips android silently: it was toggled on for the template and back off.\n- 2026-12-09: b622390 ci: run the gates and build android and linux; not run yet: no GitHub remote. Android build is only checked there.\n- 2026-12-09: 0981aa7 docs: describe the layout, bridge shape and gates. Live integration test green locally on linux arm64.\n\n## Non-goals\nAny dictionary logic.\n- 2026-12-09: 8b4337a ci(gui): install flutter from its git tag for the linux builds; no linux arm64 SDK archive exists for flutter-action. First android failure was a transient Maven Central 429.",
   "created": "2026-12-09T18:29:51.855615+00:00",
   "id": "ffb92f",
   "status": "doing",
@@ -22,5 +22,5 @@
     "v1"
   ],
   "title": "v1-01-scaffold: workspace, gui, bridge, CI",
-  "updated": "2026-12-09T18:45:19.675643+00:00"
+  "updated": "2026-12-09T20:23:08.890921+00:00"
 }
