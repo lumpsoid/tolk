@@ -5,10 +5,11 @@ use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 use tolk_import::kaikki::{self, ImportError, Imported};
+use tolk_import::publish;
 use tolk_pack::{Language, PackInfo, PackWriter};
 
 #[derive(Parser)]
-#[command(about = "Turns a dictionary source's dump into a Tolk pack")]
+#[command(about = "Turns a dictionary source's dump into a Tolk pack, and packs into a release")]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -57,6 +58,19 @@ enum Command {
         #[arg(long)]
         source_version: String,
     },
+    /// Compresses finished packs for download, each as `<id>.pack.zst`, and writes the
+    /// `catalog.json` that lists them.
+    Publish {
+        /// The directory to write them into; created if missing, but none of its files may exist.
+        #[arg(long)]
+        output: PathBuf,
+        /// Where the files will be downloaded from (a release's download URL).
+        #[arg(long)]
+        base_url: String,
+        /// The packs, as `tolk-import kaikki` and `kaikki-translations` wrote them.
+        #[arg(required = true)]
+        packs: Vec<PathBuf>,
+    },
 }
 
 fn main() -> ExitCode {
@@ -70,7 +84,7 @@ fn main() -> ExitCode {
 }
 
 fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
-    let imported = match cli.command {
+    match cli.command {
         Command::Kaikki {
             input,
             output,
@@ -87,9 +101,9 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
                 Language::parse("en")?,
                 source_version,
             );
-            write(&output, &info, |writer| {
+            report(write(&output, &info, |writer| {
                 kaikki::import(open(&input)?, &language, writer)
-            })?
+            })?);
         }
         Command::KaikkiTranslations {
             input,
@@ -107,13 +121,28 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
                 target.clone(),
                 source_version,
             );
-            write(&output, &info, |writer| {
+            report(write(&output, &info, |writer| {
                 kaikki::import_translations(open(&input)?, &target, writer)
-            })?
+            })?);
         }
-    };
-    eprintln!("{} entries, {} skipped", imported.entries, imported.skipped);
+        Command::Publish {
+            output,
+            base_url,
+            packs,
+        } => {
+            for pack in publish::publish(&packs, &base_url, &output)?.packs {
+                eprintln!(
+                    "{}: {} bytes, {} to download",
+                    pack.info.id, pack.unpacked_size, pack.size
+                );
+            }
+        }
+    }
     Ok(())
+}
+
+fn report(imported: Imported) {
+    eprintln!("{} entries, {} skipped", imported.entries, imported.skipped);
 }
 
 fn kaikki_info(

@@ -3,3 +3,4 @@
 //! show.
 
 pub mod kaikki;
+pub mod publish;

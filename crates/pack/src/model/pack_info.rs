@@ -1,7 +1,9 @@
+use serde::{Deserialize, Serialize};
+
 use super::Language;
 
 /// What a pack is: one dictionary in one direction, with where its data came from.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PackInfo {
     /// Stable across rebuilds of the same dictionary (`kaikki-ru-en`).
     pub id: String,

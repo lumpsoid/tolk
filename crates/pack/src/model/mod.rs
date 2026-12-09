@@ -1,3 +1,4 @@
+mod catalog;
 mod entry;
 mod entry_id;
 mod entry_preview;
@@ -10,6 +11,7 @@ mod pronunciation;
 mod related;
 mod sense;
 
+pub use catalog::{Catalog, CatalogPack};
 pub use entry::Entry;
 pub use entry_id::EntryId;
 pub use entry_preview::EntryPreview;

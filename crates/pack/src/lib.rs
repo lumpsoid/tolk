@@ -10,8 +10,8 @@ mod writer;
 
 pub use error::PackError;
 pub use model::{
-    Entry, EntryId, EntryPreview, Example, Form, InvalidLanguage, Key, KeyKind, Language, PackInfo,
-    Pronunciation, Related, Relation, Sense,
+    Catalog, CatalogPack, Entry, EntryId, EntryPreview, Example, Form, InvalidLanguage, Key,
+    KeyKind, Language, PackInfo, Pronunciation, Related, Relation, Sense,
 };
 pub use pack::Pack;
 pub use schema::FORMAT_VERSION;
