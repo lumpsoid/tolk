@@ -3,7 +3,7 @@
     "deleted": null,
     "fields": {
       "body": "2026-12-09T18:29:52.577614+00:00",
-      "status": "2026-12-09T18:29:52.577614+00:00",
+      "status": "2026-12-10T19:15:50.833729+00:00",
       "title": "2026-12-09T18:29:52.577614+00:00"
     },
     "tags": {
@@ -17,10 +17,10 @@
   "body": "# Task 10: History\nMeta: v1-meta \u00b7 Status: **todo**\n\n## Goal\nOpened entries are remembered and listed newest first.\n\n## Decided\n- Separate device store (SQLite, user data only), opened once from Dart with the app support dir; schema by migrations under PRAGMA user_version, append-only. No clock in the store: callers pass time.\n- HistoryController; entry screen records the visit.\n\n## Acceptance criteria\n- [ ] Store tests (record, list, dedupe repeated visits)\n- [ ] History screen lists entries and opens them",
   "created": "2026-12-09T18:29:52.577614+00:00",
   "id": "74d9d8",
-  "status": "open",
+  "status": "doing",
   "tags": [
     "v1"
   ],
   "title": "v1-10-history",
-  "updated": "2026-12-09T18:29:52.577614+00:00"
+  "updated": "2026-12-10T19:15:50.833729+00:00"
 }
