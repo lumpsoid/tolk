@@ -2,7 +2,7 @@
   "_meta": {
     "deleted": null,
     "fields": {
-      "body": "2026-12-09T18:29:52.490153+00:00",
+      "body": "2026-12-10T19:09:20.619505+00:00",
       "status": "2026-12-10T18:58:10.660310+00:00",
       "title": "2026-12-09T18:29:52.490153+00:00"
     },
@@ -14,7 +14,7 @@
     },
     "v": 2
   },
-  "body": "# Task 09: Entry screen\nMeta: v1-meta \u00b7 Status: **todo**\n\n## Goal\nRender one entry from the structured model with native Flutter widgets: headword with stress/IPA, senses, examples, forms table, translations, attribution.\n\n## Decided\n- EntryController per screen; view is the structured entry. Links (form-of, translations) open another lookup.\n\n## Acceptance criteria\n- [ ] Widget tests for an English, a Russian (stress, forms) and a Serbian entry\n- [ ] Attribution visible for the entry's pack",
+  "body": "# Task 09: Entry screen\nMeta: v1-meta \u00b7 Status: **done (2026-12-10)** \u00b7 Commits: 0e44921, 2466b4b, c2119fa (merge b5893d4)\n\n## Goal\nRender one entry from the structured model with native Flutter widgets: headword with stress/IPA, senses, examples, forms table, translations, attribution.\n\n## Decided\n- EntryController per screen; view is the structured entry. Links (form-of, translations) open another lookup.\n- `EntryController::new(pack, entry)` opens the pack by id (`Library::open_pack`, ~2 ms on the Russian pack), reads the entry and resolves every link at once, so the view never changes: Dart pulls it once and disposes the controller; no `close()`, no `changes()`.\n- A link (a sense's `see`, each related headword) resolves to an entry of the same pack: the first whose headword key it is, other than the entry itself (a noun+verb word opens the first). No entry in the pack -> `entry: None`, shown as a plain chip. Tapping a resolved link pushes another entry screen, rather than going back through search.\n- Related words are grouped per relation in Rust (order of first appearance), not in Dart.\n- View: `EntryContent { Shown { entry: Box<EntryView> }, Missing, Failed }`. Missing = pack or entry gone since the search (removed/replaced); boxed because clippy's large_enum_variant.\n- \"Translations\" in the goal: the model has none (cross-task decision: a pack is one direction). In an en->ru pack the glosses are the Russian words, rendered like any gloss; linking them to the ru->en pack is a cross-pack follow-up.\n\n## Acceptance criteria\n- [x] Widget tests for an English, a Russian (stress, forms) and a Serbian entry (gui/test/entry/entry_page_test.dart; also links, missing, failed, no library; search_page_test: tapping a hit opens its entry)\n- [x] Attribution visible for the entry's pack (title, source, version, license, attribution under a divider)\n- [x] Bridge tests on a fixture pack (api::entry tests: full view, form links to headword, missing pack/entry, unreadable pack); live `cargo test -p bridge -- --ignored` now reads the entry it finds in the real en-sh pack.\n\n## Non-goals\nCross-pack links (10+ / follow-up), history of opened entries (10).\n\n## Log\n- 2026-12-10: 0e44921 feat(pack): take an entry id back from its number\n- 2026-12-10: 2466b4b feat(library): open one installed pack by its id\n- 2026-12-10: c2119fa feat(gui): open an entry from the search results. Full gate green incl. the live linux integration test, which now taps the first result when packs are installed (run once with en-sh copied into ~/.local/share/io.github.lumpsoid.tolk/packs, then removed). Layout not looked at on a real screen (widget tests use the test font).",
   "created": "2026-12-09T18:29:52.490153+00:00",
   "id": "a194ac",
   "status": "doing",
@@ -22,5 +22,5 @@
     "v1"
   ],
   "title": "v1-09-entry-screen",
-  "updated": "2026-12-10T18:58:10.660310+00:00"
+  "updated": "2026-12-10T19:09:20.619505+00:00"
 }
