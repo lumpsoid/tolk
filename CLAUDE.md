@@ -183,17 +183,17 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   lookup's to decide. `FORMAT_VERSION` is `PRAGMA user_version`, set only when the writer finishes;
   any change to the tables or the entry encoding bumps it, and packs are rebuilt, never migrated.
 - `crates/lookup` (`tolk-lookup`): the lookup engine. `Lookup::new(packs)` and
-  `search(query, limit) -> Vec<Hit>` (pack id, entry id, `EntryPreview`, `MatchKind`), keyed per
-  pack with its headword language and ranked exact > folded > form > prefix > fuzzy. Exact
-  ignores only stress marks. Typos (`typos.rs`): none up to 3 characters, one up to 7, two past
+  `search(query, limit) -> Vec<Hit>` (pack id and languages, entry id, `EntryPreview`,
+  `MatchKind`), keyed per pack with its headword language and ranked exact > folded > form >
+  prefix > fuzzy. Exact ignores only stress marks. Typos (`typos.rs`): none up to 3 characters, one up to 7, two past
   that, never in the first letter (which keeps the fst walk to tens of microseconds).
 - `crates/library` (`tolk-library`): the packs on the device, one `<id>.pack` per pack in one
   directory. `Library::install(offer, download, cancel, progress)` streams a `CatalogPack`'s
   download through zstd into a hidden `.<random>.part` file, checks its size, sha256 and unpacked
   size and that it opens as that pack, then renames it into place; anything else leaves the
   library as it was. `Library::open` deletes `.part` files left by an exit mid-install;
-  `installed()` reads only each pack's info row (`Pack::read_info`). The download itself
-  (network) is the caller's.
+  `installed()` reads only each pack's info row (`Pack::read_info`); `open_packs()` opens the
+  readable ones for searching. The download itself (network) is the caller's.
 - `gui/`: the Flutter head, platforms linux and android only. App id `io.github.lumpsoid.tolk`.
 - `gui/native/bridge` (crate `bridge`, a member of the root workspace) is the one Rust bridge,
   flutter_rust_bridge 2.13.0, built by the native-assets hook `gui/hook/build.dart` with the
@@ -206,6 +206,11 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   install; progress pings once per whole percent. HTTP is ureq over rustls with the ring
   provider (deprecated in rustls for lacking post-quantum; kept for easy android cross-builds).
   `cargo test -p bridge -- --ignored` installs the real en-sh pack and searches it.
+- Search screen (`api/search.rs`, state in `search.rs`), the app's home: `submit(query)` runs
+  the lookup inline (sync, up to 50 hits). The packs are opened on a thread, at start and again
+  whenever the packs state's watchers hear of an install or removal (`PacksInner::watch`), and
+  `changes()` ticks when they are in. A hit carries pack id and entry id: what the entry screen
+  opens.
 - Bridge shape: Rust owns state; Dart holds no business logic. Each screen has one opaque
   controller, created with the screen and `close()`d before `dispose()`. Intents are
   `#[frb(sync)]` methods that return whether the view changed; Dart pulls `view()`. A controller

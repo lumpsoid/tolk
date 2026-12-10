@@ -11,7 +11,7 @@ use std::thread;
 
 use flutter_rust_bridge::frb;
 use tolk_library::Library;
-use tolk_pack::Catalog;
+use tolk_pack::{Catalog, Pack};
 
 use crate::frb_generated::StreamSink;
 use crate::network::{Live, Network};
@@ -92,6 +92,14 @@ pub fn open_library(dir: String) -> Result<(), String> {
 
 static LIBRARY: OnceLock<Arc<PacksInner>> = OnceLock::new();
 
+/// The library opened by [`open_library`], for the screens' controllers.
+pub(crate) fn library() -> Result<Arc<PacksInner>, String> {
+    LIBRARY
+        .get()
+        .cloned()
+        .ok_or_else(|| "the pack library is not open".to_owned())
+}
+
 /// One packs screen. Created when the screen opens, closed when it goes.
 #[frb(opaque)]
 pub struct PacksController {
@@ -102,25 +110,29 @@ pub struct PacksController {
 
 /// What the library's worker threads share with the controllers: the machine, the library on
 /// disk, the network and the callbacks that ping Dart.
-struct PacksInner {
+pub(crate) struct PacksInner {
     packs: Mutex<Packs>,
     library: Library,
     network: Arc<dyn Network>,
-    listeners: Mutex<HashMap<u64, Box<dyn Fn() + Send + Sync>>>,
+    listeners: Mutex<Listeners>,
+    /// Called when a pack is installed or removed, as the search screen reopens its packs then.
+    watchers: Mutex<Listeners>,
     next_listener: AtomicU64,
 }
+
+/// Callbacks by listener key.
+type Listeners = HashMap<u64, Box<dyn Fn() + Send + Sync>>;
 
 impl PacksController {
     /// Fetches the catalog unless it has it. Fails when the library is not open.
     #[frb(sync)]
     pub fn new() -> Result<PacksController, String> {
-        let inner = LIBRARY.get().ok_or("the pack library is not open")?;
-        Ok(PacksController::over(Arc::clone(inner)))
+        Ok(PacksController::over(library()?))
     }
 
     #[frb(ignore)]
     fn over(inner: Arc<PacksInner>) -> PacksController {
-        let listener = inner.next_listener.fetch_add(1, Ordering::Relaxed);
+        let listener = inner.new_listener();
         let generation = inner.packs().open();
         if let Some(generation) = generation {
             inner.fetch_catalog(generation);
@@ -171,10 +183,13 @@ impl PacksController {
             return false;
         }
         // Held across the removal: a quick unlink, and no install of `id` can land in between.
-        packs.removed(
-            &id,
-            self.inner.library.remove(&id).map_err(|e| e.to_string()),
-        );
+        let result = self.inner.library.remove(&id).map_err(|e| e.to_string());
+        let removed = result.is_ok();
+        packs.removed(&id, result);
+        drop(packs);
+        if removed {
+            self.inner.packs_changed();
+        }
         true
     }
 
@@ -196,13 +211,17 @@ impl PacksController {
 }
 
 impl PacksInner {
-    fn new(library: Library, network: Arc<dyn Network>) -> Result<Arc<PacksInner>, String> {
+    pub(crate) fn new(
+        library: Library,
+        network: Arc<dyn Network>,
+    ) -> Result<Arc<PacksInner>, String> {
         let installed = library.installed().map_err(|e| e.to_string())?;
         Ok(Arc::new(PacksInner {
             packs: Mutex::new(Packs::new(installed)),
             library,
             network,
             listeners: Mutex::new(HashMap::new()),
+            watchers: Mutex::new(HashMap::new()),
             next_listener: AtomicU64::new(0),
         }))
     }
@@ -211,10 +230,40 @@ impl PacksInner {
         self.packs.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    fn listeners(&self) -> MutexGuard<'_, HashMap<u64, Box<dyn Fn() + Send + Sync>>> {
+    fn listeners(&self) -> MutexGuard<'_, Listeners> {
         self.listeners
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn watchers(&self) -> MutexGuard<'_, Listeners> {
+        self.watchers.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// A key for a new listener or watcher.
+    pub(crate) fn new_listener(&self) -> u64 {
+        self.next_listener.fetch_add(1, Ordering::Relaxed)
+    }
+
+    /// Calls `notify` whenever a pack is installed or removed, until [`PacksInner::unwatch`].
+    pub(crate) fn watch(&self, key: u64, notify: Box<dyn Fn() + Send + Sync>) {
+        self.watchers().insert(key, notify);
+    }
+
+    pub(crate) fn unwatch(&self, key: u64) {
+        self.watchers().remove(&key);
+    }
+
+    /// Every pack in the library this app can open, opened for searching.
+    pub(crate) fn open_packs(&self) -> Result<Vec<Pack>, String> {
+        self.library.open_packs().map_err(|e| e.to_string())
+    }
+
+    /// Tells the watchers a pack was installed or removed.
+    pub(crate) fn packs_changed(&self) {
+        for notify in self.watchers().values() {
+            notify();
+        }
     }
 
     fn fetch_catalog(self: &Arc<PacksInner>, generation: u64) {
@@ -248,9 +297,14 @@ impl PacksInner {
                     })
                     .map_err(|e| e.to_string())
             });
+            let installed = result.is_ok();
             let changed = self.packs().install_ended(&id, generation, result);
             if changed {
                 self.ping();
+            }
+            // On disk whatever the machine made of it, as when a cancel came too late.
+            if installed {
+                self.packs_changed();
             }
         });
     }
@@ -592,6 +646,44 @@ mod tests {
         assert_eq!(controller.view().packs[0].state, PackState::Available);
         assert!(files(dir.path())?.is_empty());
         assert!(!controller.remove("ru-en".to_owned()));
+        Ok(())
+    }
+
+    #[test]
+    fn installing_and_removing_a_pack_tell_the_watchers() -> TestResult {
+        let dir = TempDir::new()?;
+        let network = Arc::new(FakeNetwork::default());
+        let (offer, mut bytes) = download("ru-en")?;
+        let (other, _) = download("sh-en")?;
+        network.serve(&offer.url, bytes.clone());
+        bytes.push(0);
+        network.serve(&other.url, bytes);
+        network.serve_catalog(vec![offer, other])?;
+        let inner = PacksInner::new(Library::open(dir.path())?, network)?;
+        let (told, tellings) = mpsc::channel();
+        let told = Mutex::new(told);
+        inner.watch(
+            inner.new_listener(),
+            Box::new(move || {
+                let _ = lock(&told).send(());
+            }),
+        );
+        let controller = PacksController::over(inner);
+        let (ping, pings) = mpsc::channel();
+        let ping = Mutex::new(ping);
+        controller.on_change(Box::new(move || {
+            let _ = lock(&ping).send(());
+        }));
+        wait(&controller, &pings, loaded)?;
+        // A failed install changes no pack.
+        controller.install("sh-en".to_owned());
+        wait(&controller, &pings, settled)?;
+        assert!(tellings.try_recv().is_err());
+        controller.install("ru-en".to_owned());
+        wait(&controller, &pings, settled)?;
+        tellings.recv_timeout(PATIENCE)?;
+        controller.remove("ru-en".to_owned());
+        tellings.recv_timeout(PATIENCE)?;
         Ok(())
     }
 

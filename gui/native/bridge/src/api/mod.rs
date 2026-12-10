@@ -1,5 +1,6 @@
 pub mod app;
 pub mod packs;
+pub mod search;
 
 #[flutter_rust_bridge::frb(init)]
 pub fn init_app() {
