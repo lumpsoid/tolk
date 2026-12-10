@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use sha2::{Digest, Sha256};
-use tolk_pack::{CatalogPack, Pack, PackInfo};
+use tolk_pack::{CatalogPack, Pack, PackError, PackInfo};
 
 use crate::{InstallError, Installed};
 
@@ -63,6 +63,15 @@ impl Library {
             .into_iter()
             .filter_map(|(_, path)| Pack::open(&path).ok())
             .collect())
+    }
+
+    /// The pack `id`, opened for reading, or `None` when the library has no such pack.
+    pub fn open_pack(&self, id: &str) -> Result<Option<Pack>, PackError> {
+        let path = self.path(id);
+        if !is_valid_id(id) || !path.exists() {
+            return Ok(None);
+        }
+        Pack::open(&path).map(Some)
     }
 
     /// Installs `offer` from `download`, the compressed pack its catalog entry describes,
