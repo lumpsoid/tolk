@@ -1203,6 +1203,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "tolk-library"
+version = "0.1.0"
+dependencies = [
+ "sha2",
+ "tempfile",
+ "thiserror",
+ "tolk-pack",
+ "zstd",
+]
+
+[[package]]
 name = "tolk-lookup"
 version = "0.1.0"
 dependencies = [

@@ -187,6 +187,12 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   pack with its headword language and ranked exact > folded > form > prefix > fuzzy. Exact
   ignores only stress marks. Typos (`typos.rs`): none up to 3 characters, one up to 7, two past
   that, never in the first letter (which keeps the fst walk to tens of microseconds).
+- `crates/library` (`tolk-library`): the packs on the device, one `<id>.pack` per pack in one
+  directory. `Library::install(offer, download, cancel, progress)` streams a `CatalogPack`'s
+  download through zstd into a hidden `.<random>.part` file, checks its size, sha256 and unpacked
+  size and that it opens as that pack, then renames it into place; anything else leaves the
+  library as it was. `Library::open` deletes `.part` files left by an exit mid-install. The
+  download itself (network) is the caller's.
 - `gui/`: the Flutter head, platforms linux and android only. App id `io.github.lumpsoid.tolk`.
 - `gui/native/bridge` (crate `bridge`, a member of the root workspace) is the one Rust bridge,
   flutter_rust_bridge 2.13.0, built by the native-assets hook `gui/hook/build.dart` with the
