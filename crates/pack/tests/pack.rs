@@ -115,6 +115,7 @@ fn entries_and_info_read_back_as_written() {
 
     let pack = Pack::open(&path).unwrap();
     assert_eq!(pack.info(), &info());
+    assert_eq!(Pack::read_info(&path).unwrap(), info());
     let found = pack.entries_for("собака").unwrap();
     assert_eq!(found.len(), 1);
     assert_eq!(pack.entry(found[0].0).unwrap(), Some(sobaka()));
@@ -237,6 +238,7 @@ fn an_unfinished_pack_is_refused() {
     drop(writer);
 
     assert!(matches!(Pack::open(&path), Err(PackError::Unfinished)));
+    assert!(matches!(Pack::read_info(&path), Err(PackError::Unfinished)));
 }
 
 #[test]
@@ -251,6 +253,10 @@ fn a_pack_of_another_format_is_refused() {
 
     assert!(matches!(
         Pack::open(&path),
+        Err(PackError::UnsupportedFormat { found: 99 })
+    ));
+    assert!(matches!(
+        Pack::read_info(&path),
         Err(PackError::UnsupportedFormat { found: 99 })
     ));
 }

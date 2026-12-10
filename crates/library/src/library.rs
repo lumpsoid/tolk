@@ -58,8 +58,8 @@ impl Library {
             else {
                 continue;
             };
-            installed.push(match Pack::open(&path) {
-                Ok(pack) => Installed::Readable(pack.info().clone()),
+            installed.push(match Pack::read_info(&path) {
+                Ok(info) => Installed::Readable(info),
                 Err(error) => Installed::Unreadable {
                     id: id.to_owned(),
                     reason: error.to_string(),
