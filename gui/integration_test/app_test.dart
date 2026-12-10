@@ -1,5 +1,6 @@
 // Live: the real bridge, built by the native-assets hook.
 // Run on a desktop: flutter test integration_test -d linux
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:tolk/main.dart' as app;
@@ -7,9 +8,23 @@ import 'package:tolk/main.dart' as app;
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('the app shows the version from rust', (tester) async {
+  testWidgets('the app starts on the real bridge and opens its dictionaries', (
+    tester,
+  ) async {
     await app.main();
     await tester.pumpAndSettle();
     expect(find.text('Tolk 0.1.0'), findsOneWidget);
+
+    // The catalog's fetch may still be running: pump frames rather than settle, and assert
+    // nothing about the network.
+    await tester.tap(find.byTooltip('Dictionaries'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Dictionaries'), findsOneWidget);
+    expect(find.textContaining('could not be opened'), findsNothing);
+
+    // Back again, which closes the screen's controller.
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(BackButton), findsNothing);
   });
 }

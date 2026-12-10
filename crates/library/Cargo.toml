@@ -1,0 +1,15 @@
+[package]
+# The packs installed on the device: listing them, installing a downloaded one after checking it,
+# removing one. Sync, over the file system only; the download itself is the caller's.
+name = "tolk-library"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+[dependencies]
+sha2 = { workspace = true }
+tempfile = { workspace = true }
+thiserror = { workspace = true }
+tolk-pack = { path = "../pack" }
+zstd = { workspace = true }
+

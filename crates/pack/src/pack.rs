@@ -20,15 +20,7 @@ pub struct Pack {
 impl Pack {
     /// Opens the pack at `path`, refusing one that is unfinished or of another format version.
     pub fn open(path: &Path) -> Result<Pack, PackError> {
-        let conn = Connection::open_with_flags(
-            path,
-            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
-        )?;
-        match conn.pragma_query_value(None, "user_version", |row| row.get::<_, i64>(0))? {
-            FORMAT_VERSION => {}
-            0 => return Err(PackError::Unfinished),
-            found => return Err(PackError::UnsupportedFormat { found }),
-        }
+        let conn = connect(path)?;
         let info = conn.query_row("SELECT * FROM info", [], read_info)??;
         let (dictionary, key_set): (Vec<u8>, Vec<u8>) =
             conn.query_row("SELECT body_dictionary, key_set FROM derived", [], |row| {
@@ -40,6 +32,12 @@ impl Pack {
             dictionary: DecoderDictionary::copy(&dictionary),
             key_set: Set::new(key_set)?,
         })
+    }
+
+    /// The [`PackInfo`] of the pack at `path`, refusing what [`Pack::open`] refuses, without
+    /// loading what a search needs: for listing packs.
+    pub fn read_info(path: &Path) -> Result<PackInfo, PackError> {
+        connect(path)?.query_row("SELECT * FROM info", [], read_info)?
     }
 
     pub fn info(&self) -> &PackInfo {
@@ -130,6 +128,20 @@ fn read_hit((id, kind): (i64, i64)) -> Result<(EntryId, KeyKind), PackError> {
 }
 
 /// The info row, or why it is not a valid one.
+/// Opens the pack at `path` read-only, refusing one that is unfinished or of another format
+/// version.
+fn connect(path: &Path) -> Result<Connection, PackError> {
+    let conn = Connection::open_with_flags(
+        path,
+        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )?;
+    match conn.pragma_query_value(None, "user_version", |row| row.get::<_, i64>(0))? {
+        FORMAT_VERSION => Ok(conn),
+        0 => Err(PackError::Unfinished),
+        found => Err(PackError::UnsupportedFormat { found }),
+    }
+}
+
 fn read_info(row: &Row<'_>) -> rusqlite::Result<Result<PackInfo, PackError>> {
     let language = |index: usize| -> rusqlite::Result<Result<Language, PackError>> {
         let code: String = row.get(index)?;
