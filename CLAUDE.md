@@ -209,8 +209,14 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
 - Search screen (`api/search.rs`, state in `search.rs`), the app's home: `submit(query)` runs
   the lookup inline (sync, up to 50 hits). The packs are opened on a thread, at start and again
   whenever the packs state's watchers hear of an install or removal (`PacksInner::watch`), and
-  `changes()` ticks when they are in. A hit carries pack id and entry id: what the entry screen
-  opens.
+  `changes()` ticks when they are in. A hit carries pack id and entry id: tapping it opens
+  the entry screen.
+- Entry screen (`api/entry.rs`, view built in `entry.rs`): `EntryController::new(pack, entry)`
+  opens the pack (`Library::open_pack`, ~2 ms), reads the entry and resolves each `see` and
+  related headword to an entry of the same pack (first headword match, `None` if the pack has
+  none), so the view never changes: Dart pulls it once and disposes the controller, which has
+  no `close()` as nothing runs in its background. A link with an entry pushes another entry
+  screen. `Missing` when the pack or entry is gone.
 - Bridge shape: Rust owns state; Dart holds no business logic. Each screen has one opaque
   controller, created with the screen and `close()`d before `dispose()`. Intents are
   `#[frb(sync)]` methods that return whether the view changed; Dart pulls `view()`. A controller

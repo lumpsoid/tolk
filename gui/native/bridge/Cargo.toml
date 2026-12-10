@@ -25,6 +25,7 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
 # codegen binary must all be 2.13.0.
 flutter_rust_bridge = "=2.13.0"
 serde_json = { workspace = true }
+tolk-keys = { path = "../../../crates/keys" }
 tolk-library = { path = "../../../crates/library" }
 tolk-lookup = { path = "../../../crates/lookup" }
 tolk-pack = { path = "../../../crates/pack" }
@@ -36,5 +37,4 @@ ureq = { workspace = true }
 [dev-dependencies]
 sha2 = { workspace = true }
 tempfile = { workspace = true }
-tolk-keys = { path = "../../../crates/keys" }
 zstd = { workspace = true }

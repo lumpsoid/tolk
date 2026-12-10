@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../entry/entry_page.dart';
 import '../packs/packs_holder.dart';
 import '../packs/packs_page.dart';
+import '../src/rust/api/entry.dart';
 import '../src/rust/api/search.dart';
 import 'search_holder.dart';
 
@@ -11,6 +13,7 @@ class SearchPage extends StatefulWidget {
     required this.version,
     this.createSearch = SearchHolder.new,
     this.createPacks = PacksHolder.new,
+    this.createEntry = EntryController.new,
     super.key,
   });
 
@@ -23,6 +26,9 @@ class SearchPage extends StatefulWidget {
 
   /// Makes the dictionaries screen's state, for [PacksPage].
   final PacksHolder Function() createPacks;
+
+  /// Makes an entry screen's controller, for [EntryPage].
+  final CreateEntry createEntry;
 
   @override
   State<SearchPage> createState() => _SearchPageState();
@@ -52,6 +58,16 @@ class _SearchPageState extends State<SearchPage> {
   void _openPacks() => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => PacksPage(createPacks: widget.createPacks),
+    ),
+  );
+
+  void _openEntry(SearchHit hit) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => EntryPage(
+        pack: hit.pack,
+        entry: hit.entry,
+        createEntry: widget.createEntry,
+      ),
     ),
   );
 
@@ -99,7 +115,10 @@ class _SearchPageState extends State<SearchPage> {
                 ),
                 SearchResults_Found(:final hits) => ListView.builder(
                   itemCount: hits.length,
-                  itemBuilder: (context, index) => _HitTile(hit: hits[index]),
+                  itemBuilder: (context, index) => _HitTile(
+                    hit: hits[index],
+                    onTap: () => _openEntry(hits[index]),
+                  ),
                 ),
                 SearchResults_Failed(:final message) => _Note(
                   'The search failed: $message',
@@ -111,9 +130,10 @@ class _SearchPageState extends State<SearchPage> {
 }
 
 class _HitTile extends StatelessWidget {
-  const _HitTile({required this.hit});
+  const _HitTile({required this.hit, required this.onTap});
 
   final SearchHit hit;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +145,7 @@ class _HitTile extends StatelessWidget {
     };
     final details = [?hit.partOfSpeech, ?how].join(' · ');
     return ListTile(
+      onTap: onTap,
       title: Text(hit.headword),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
