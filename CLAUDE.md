@@ -194,6 +194,11 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   library as it was. `Library::open` deletes `.part` files left by an exit mid-install;
   `installed()` reads only each pack's info row (`Pack::read_info`); `open_packs()` opens the
   readable ones for searching. The download itself (network) is the caller's.
+- `crates/history` (`tolk-history`): user data, apart from the packs: the entries opened on the
+  device, in one SQLite file. Schema by migrations (`schema.rs`, append-only, counted by `PRAGMA
+  user_version`; a newer store is refused). No clock: callers pass the time. One row per pack,
+  headword and part of speech; a repeat visit moves it to the top. A row keeps the entry id
+  and the headword, part of speech, summary and languages, as ids change when a pack is rebuilt.
 - `gui/`: the Flutter head, platforms linux and android only. App id `io.github.lumpsoid.tolk`.
 - `gui/native/bridge` (crate `bridge`, a member of the root workspace) is the one Rust bridge,
   flutter_rust_bridge 2.13.0, built by the native-assets hook `gui/hook/build.dart` with the
