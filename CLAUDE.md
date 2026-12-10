@@ -222,6 +222,13 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   none), so the view never changes: Dart pulls it once and disposes the controller, which has
   no `close()` as nothing runs in its background. A link with an entry pushes another entry
   screen. `Missing` when the pack or entry is gone.
+- History screen (`api/history.rs`, finding a visit again in `history.rs`): Dart calls
+  `open_history(<support dir>)` at startup (`<support dir>/history.sqlite`); without it entries
+  show but are not remembered. Every entry the entry screen shows is recorded, from search, a
+  link or the history. `EntryController::visited(visit)` opens a history row: the stored entry
+  id while it is still the same headword and part of speech, else the first headword match
+  (the pack was updated), else `Missing`. `refresh()` after coming back from an entry, as it
+  moved to the top.
 - Bridge shape: Rust owns state; Dart holds no business logic. Each screen has one opaque
   controller, created with the screen and `close()`d before `dispose()`. Intents are
   `#[frb(sync)]` methods that return whether the view changed; Dart pulls `view()`. A controller

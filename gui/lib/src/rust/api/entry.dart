@@ -9,13 +9,13 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'entry.freezed.dart';
 
-// These functions are ignored because they are not marked as `pub`: `over`
+// These functions are ignored because they are not marked as `pub`: `now`, `over`, `remember`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EntryController>>
 abstract class EntryController implements RustOpaqueInterface {
-  /// Reads `entry` of the pack `pack`, as a search hit gave them. Fails when the library is not
-  /// open.
+  /// Reads `entry` of the pack `pack`, as a search hit or a link gave them. Fails when the
+  /// library is not open.
   factory EntryController({
     required String pack,
     required PlatformInt64 entry,
@@ -25,6 +25,11 @@ abstract class EntryController implements RustOpaqueInterface {
   );
 
   EntryContent view();
+
+  /// Reads the entry of the history's visit `visit`, found again if its pack was updated since.
+  /// Fails when the library or the history is not open.
+  static EntryController visited({required PlatformInt64 visit}) =>
+      RustLib.instance.api.crateApiEntryEntryControllerVisited(visit: visit);
 }
 
 @freezed
@@ -211,6 +216,9 @@ class EntrySource {
 
 /// One entry, as the screen lays it out.
 class EntryView {
+  /// The pack it is in, where its links lead.
+  final String pack;
+
   /// As written for reading, stress marks and all (`соба́ка`).
   final String headword;
   final String? partOfSpeech;
@@ -228,6 +236,7 @@ class EntryView {
   final EntrySource source;
 
   const EntryView({
+    required this.pack,
     required this.headword,
     this.partOfSpeech,
     required this.pronunciations,
@@ -240,6 +249,7 @@ class EntryView {
 
   @override
   int get hashCode =>
+      pack.hashCode ^
       headword.hashCode ^
       partOfSpeech.hashCode ^
       pronunciations.hashCode ^
@@ -254,6 +264,7 @@ class EntryView {
       identical(this, other) ||
       other is EntryView &&
           runtimeType == other.runtimeType &&
+          pack == other.pack &&
           headword == other.headword &&
           partOfSpeech == other.partOfSpeech &&
           pronunciations == other.pronunciations &&

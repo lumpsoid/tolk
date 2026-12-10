@@ -1,5 +1,6 @@
 pub mod api;
 mod entry;
+mod history;
 mod network;
 mod packs;
 mod search;

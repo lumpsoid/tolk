@@ -23,7 +23,10 @@ void main() {
   Future<void> pump(WidgetTester tester, String pack, int entry) =>
       tester.pumpWidget(
         MaterialApp(
-          home: EntryPage(pack: pack, entry: entry, createEntry: create),
+          home: EntryPage(
+            open: () => create(pack: pack, entry: entry),
+            createEntry: create,
+          ),
         ),
       );
 
@@ -50,6 +53,7 @@ void main() {
   );
 
   EntryContent shown({
+    required String pack,
     required String headword,
     String? partOfSpeech = 'noun',
     List<EntryPronunciation> pronunciations = const [],
@@ -60,6 +64,7 @@ void main() {
     required EntrySource source,
   }) => EntryContent.shown(
     entry: EntryView(
+      pack: pack,
       headword: headword,
       partOfSpeech: partOfSpeech,
       pronunciations: pronunciations,
@@ -76,6 +81,7 @@ void main() {
   ) async {
     fakes[1] = FakeEntryController(
       shown(
+        pack: 'kaikki-en-en',
         headword: 'dog',
         pronunciations: const [
           EntryPronunciation(ipa: '/dɒɡ/', labels: ['UK']),
@@ -103,6 +109,7 @@ void main() {
     );
     fakes[7] = FakeEntryController(
       shown(
+        pack: 'kaikki-en-en',
         headword: 'hound',
         senses: [sense('A dog used for hunting.')],
         source: source('English', 'kaikki.org, English Wiktionary'),
@@ -133,6 +140,7 @@ void main() {
   ) async {
     fakes[3] = FakeEntryController(
       shown(
+        pack: 'kaikki-ru-en',
         headword: 'соба́ка',
         pronunciations: const [
           EntryPronunciation(ipa: '[sɐˈbakə]', labels: []),
@@ -179,6 +187,7 @@ void main() {
   testWidgets('a form of a word links to the word', (tester) async {
     fakes[4] = FakeEntryController(
       shown(
+        pack: 'kaikki-ru-en',
         headword: 'соба́ки',
         senses: [
           sense(
@@ -192,6 +201,7 @@ void main() {
     );
     fakes[3] = FakeEntryController(
       shown(
+        pack: 'kaikki-ru-en',
         headword: 'соба́ка',
         senses: [sense('dog')],
         source: source('Russian-English', 'kaikki.org, English Wiktionary'),
@@ -209,6 +219,7 @@ void main() {
   ) async {
     fakes[5] = FakeEntryController(
       shown(
+        pack: 'kaikki-sh-en',
         headword: 'пас',
         pronunciations: const [EntryPronunciation(ipa: '/pâs/', labels: [])],
         senses: [sense('dog')],
@@ -242,6 +253,7 @@ void main() {
   ) async {
     fakes[1] = FakeEntryController(
       shown(
+        pack: 'kaikki-en-en',
         headword: 'dog',
         senses: [sense('dog')],
         source: source('English', 'kaikki.org'),
@@ -269,8 +281,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: EntryPage(
-          pack: 'kaikki-en-en',
-          entry: 1,
+          open: () => throw 'no disk',
           createEntry: ({required pack, required entry}) => throw 'no disk',
         ),
       ),

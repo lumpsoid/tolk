@@ -1,11 +1,16 @@
 //! The entry screen's controller: one entry of one pack, as the search screen found it. The pack
 //! is opened, the entry read and its links resolved once, when the screen opens; the view never
-//! changes after.
+//! changes after. Each entry shown is recorded in the history, which can open it again.
+
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use flutter_rust_bridge::frb;
+use tolk_pack::{EntryId, Pack, PackError};
 
+use crate::api::history::{HistoryStore, history};
 use crate::api::packs::{PacksInner, library};
 use crate::entry::show;
+use crate::history::{find, visit};
 
 /// What the entry screen shows.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -23,6 +28,8 @@ pub enum EntryContent {
 /// One entry, as the screen lays it out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EntryView {
+    /// The pack it is in, where its links lead.
+    pub pack: String,
     /// As written for reading, stress marks and all (`соба́ка`).
     pub headword: String,
     pub part_of_speech: Option<String>,
@@ -113,17 +120,63 @@ pub struct EntryController {
 }
 
 impl EntryController {
-    /// Reads `entry` of the pack `pack`, as a search hit gave them. Fails when the library is not
-    /// open.
+    /// Reads `entry` of the pack `pack`, as a search hit or a link gave them. Fails when the
+    /// library is not open.
     #[frb(sync)]
     pub fn new(pack: String, entry: i64) -> Result<EntryController, String> {
-        Ok(EntryController::over(&*library()?, &pack, entry))
+        let history = history().ok();
+        Ok(EntryController::over(
+            &*library()?,
+            history.as_deref(),
+            &pack,
+            |_| Ok(Some(entry.into())),
+            now(),
+        ))
     }
 
+    /// Reads the entry of the history's visit `visit`, found again if its pack was updated since.
+    /// Fails when the library or the history is not open.
+    #[frb(sync)]
+    pub fn visited(visit: i64) -> Result<EntryController, String> {
+        let (library, history) = (library()?, history()?);
+        let Some(visited) = history.visited(visit)? else {
+            return Ok(EntryController {
+                content: EntryContent::Missing,
+            });
+        };
+        Ok(EntryController::over(
+            &library,
+            Some(&history),
+            &visited.visit.pack,
+            |pack| find(pack, &visited.visit),
+            now(),
+        ))
+    }
+
+    /// Reads the entry `locate` finds in the pack `pack` and records it in `history`, if there is
+    /// one, as opened at `now`.
     #[frb(ignore)]
-    fn over(library: &PacksInner, pack: &str, entry: i64) -> EntryController {
+    fn over(
+        library: &PacksInner,
+        history: Option<&HistoryStore>,
+        pack: &str,
+        locate: impl FnOnce(&Pack) -> Result<Option<EntryId>, PackError>,
+        now: i64,
+    ) -> EntryController {
         let content = match library.open_pack(pack) {
-            Ok(Some(pack)) => show(&pack, entry.into()),
+            Ok(Some(pack)) => match locate(&pack) {
+                Ok(Some(id)) => {
+                    let content = show(&pack, id);
+                    if let (EntryContent::Shown { .. }, Some(history)) = (&content, history) {
+                        remember(history, &pack, id, now);
+                    }
+                    content
+                }
+                Ok(None) => EntryContent::Missing,
+                Err(error) => EntryContent::Failed {
+                    message: error.to_string(),
+                },
+            },
             Ok(None) => EntryContent::Missing,
             Err(message) => EntryContent::Failed { message },
         };
@@ -136,6 +189,23 @@ impl EntryController {
     }
 }
 
+/// Records the entry `id` of `pack` in `history` as opened at `now`. Not being remembered is no
+/// reason not to show it, so a failure goes unreported.
+fn remember(history: &HistoryStore, pack: &Pack, id: EntryId, now: i64) {
+    if let Ok(Some(visit)) = visit(pack, id) {
+        let _ = history.record(&visit, now);
+    }
+}
+
+/// Seconds since the Unix epoch, as the history keeps time.
+fn now() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| {
+            i64::try_from(elapsed.as_secs()).unwrap_or(i64::MAX)
+        })
+}
+
 #[cfg(test)]
 mod tests {
     use std::error::Error;
@@ -144,6 +214,7 @@ mod tests {
     use std::sync::Arc;
 
     use tempfile::TempDir;
+    use tolk_history::{History, Visit};
     use tolk_library::Library;
     use tolk_pack::{
         Entry, Example, Form, Key, KeyKind, Language, PackInfo, PackWriter, Pronunciation, Related,
@@ -154,7 +225,9 @@ mod tests {
         EntryContent, EntryController, EntryExample, EntryForm, EntryLink, EntryPronunciation,
         EntryRelation, EntrySense, EntrySource, EntryView, RelatedGroup,
     };
+    use crate::api::history::HistoryStore;
     use crate::api::packs::PacksInner;
+    use crate::history::find;
     use crate::network::{Body, Network};
 
     /// Tests return `Result` rather than unwrap, which the crate's lints deny.
@@ -266,7 +339,23 @@ mod tests {
 
     fn controller(dir: &Path, pack: &str, entry: i64) -> Result<EntryContent, Box<dyn Error>> {
         let library = PacksInner::new(Library::open(dir)?, Arc::new(NoNetwork))?;
-        Ok(EntryController::over(&library, pack, entry).view())
+        Ok(EntryController::over(&library, None, pack, |_| Ok(Some(entry.into())), 0).view())
+    }
+
+    /// The history in `dir`, made empty if it is not there.
+    fn history(dir: &Path) -> Result<HistoryStore, Box<dyn Error>> {
+        Ok(HistoryStore::new(History::open(
+            &dir.join("history.sqlite"),
+        )?))
+    }
+
+    /// The headwords of the history's visits, the latest first, with the time each was opened.
+    fn remembered(history: &History) -> Result<Vec<(String, i64)>, Box<dyn Error>> {
+        Ok(history
+            .recent(10)?
+            .into_iter()
+            .map(|visited| (visited.visit.headword, visited.at))
+            .collect())
     }
 
     fn link(headword: &str, entry: Option<i64>) -> EntryLink {
@@ -290,6 +379,7 @@ mod tests {
         assert_eq!(
             *entry,
             EntryView {
+                pack: "ru-en".to_owned(),
                 headword: "соба́ка".to_owned(),
                 part_of_speech: Some("noun".to_owned()),
                 pronunciations: vec![EntryPronunciation {
@@ -373,6 +463,90 @@ mod tests {
             controller(dir.path(), "ru-en", 1)?,
             EntryContent::Failed { .. }
         ));
+        Ok(())
+    }
+
+    #[test]
+    fn a_shown_entry_is_remembered_and_a_missing_one_is_not() -> TestResult {
+        let (packs, store) = (TempDir::new()?, TempDir::new()?);
+        let (sobaka, _) = russian(packs.path())?;
+        let library = PacksInner::new(Library::open(packs.path())?, Arc::new(NoNetwork))?;
+        let history = history(store.path())?;
+        let open = |entry: i64, now: i64| {
+            EntryController::over(
+                &library,
+                Some(&history),
+                "ru-en",
+                |_| Ok(Some(entry.into())),
+                now,
+            )
+        };
+        open(sobaka, 100);
+        open(1000, 200);
+
+        let visits = History::open(&store.path().join("history.sqlite"))?.recent(10)?;
+        assert_eq!(visits.len(), 1);
+        assert_eq!(
+            visits[0].visit,
+            Visit {
+                pack: "ru-en".to_owned(),
+                entry: sobaka,
+                headword: "соба́ка".to_owned(),
+                part_of_speech: Some("noun".to_owned()),
+                summary: Some("dog".to_owned()),
+                headword_language: "ru".to_owned(),
+                gloss_language: "en".to_owned(),
+            }
+        );
+        assert_eq!(visits[0].at, 100);
+        Ok(())
+    }
+
+    #[test]
+    fn a_visit_is_found_again_by_its_headword_once_ids_moved() -> TestResult {
+        let (packs, store) = (TempDir::new()?, TempDir::new()?);
+        let (sobaka, sobaki) = russian(packs.path())?;
+        let library = PacksInner::new(Library::open(packs.path())?, Arc::new(NoNetwork))?;
+        let history = history(store.path())?;
+        // As if the pack was rebuilt: собака's old id is собаки's now.
+        let moved = Visit {
+            pack: "ru-en".to_owned(),
+            entry: sobaki,
+            headword: "соба́ка".to_owned(),
+            part_of_speech: Some("noun".to_owned()),
+            summary: None,
+            headword_language: "ru".to_owned(),
+            gloss_language: "en".to_owned(),
+        };
+        let content = EntryController::over(
+            &library,
+            Some(&history),
+            "ru-en",
+            |pack| find(pack, &moved),
+            300,
+        )
+        .view();
+        let EntryContent::Shown { entry } = content else {
+            return Err("not shown".into());
+        };
+        assert_eq!(entry.headword, "соба́ка");
+        let reopened = History::open(&store.path().join("history.sqlite"))?;
+        assert_eq!(reopened.recent(1)?[0].visit.entry, sobaka);
+        assert_eq!(remembered(&reopened)?, [("соба́ка".to_owned(), 300)]);
+
+        let gone = Visit {
+            part_of_speech: Some("verb".to_owned()),
+            ..moved
+        };
+        let content = EntryController::over(
+            &library,
+            Some(&history),
+            "ru-en",
+            |pack| find(pack, &gone),
+            400,
+        )
+        .view();
+        assert_eq!(content, EntryContent::Missing);
         Ok(())
     }
 }
