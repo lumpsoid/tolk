@@ -2,8 +2,8 @@
   "_meta": {
     "deleted": null,
     "fields": {
-      "body": "2026-12-10T16:44:18.761528+00:00",
-      "status": "2026-12-10T16:44:18.761528+00:00",
+      "body": "2026-12-10T17:05:04.185013+00:00",
+      "status": "2026-12-10T17:05:04.185013+00:00",
       "title": "2026-12-09T18:29:52.319917+00:00"
     },
     "tags": {
@@ -14,13 +14,13 @@
     },
     "v": 2
   },
-  "body": "# Task 07: Pack manager in the app\nMeta: v1-meta \u00b7 Status: **in progress**\n\n## Goal\nA packs screen: see the catalog, download, verify, install, remove packs. Offline after that.\n\n## Decided\n- PacksController: sync intents (refresh, install, remove, cancel); downloads run async in the core and tick changes(); view carries per-pack state and progress.\n- Verify sha256 before install; install is atomic (download to temp, rename).\n- Network and filesystem behind ports so the machine is tested with fakes.\n\n## Acceptance criteria\n- [ ] Machine tests with a fake catalog/downloader: success, checksum failure, cancel, remove\n- [ ] On linux, installing a real pack makes it searchable",
+  "body": "# Task 07: Pack manager in the app\nMeta: v1-meta \u00b7 Status: **done (2026-12-10)** \u00b7 Commits: 7293585, 655a7fb, e0c4fe1 (merge 83f6cc2)\n\n## Goal\nA packs screen: see the catalog, download, verify, install, remove packs. Offline after that.\n\n## Decided\n- PacksController: sync intents (refresh, install, remove, cancel); downloads run async in the core and tick changes(); view carries per-pack state and progress.\n- Verify sha256 before install; install is atomic (download to temp, rename).\n- Network behind a port (`Network`, faked in tests). The file system is NOT behind a port: the library runs in a temp dir in tests, and a port would only have wrapped tempfile (deviates from the original plan, per CODE-PRINCIPLES \"abstraction at the border\").\n- New crate tolk-library owns the on-device store: stream download -> zstd -> hidden `.<random>.part`, check size + sha256 (over every byte, including any after the frame) + unpacked size + opens as that id, then rename over `<id>.pack`. Random part names so a cancelled install winding down cannot collide with its retry; parts swept only at `Library::open`.\n- Library, catalog and downloads are process-wide in the bridge (`open_library(dir)` at startup, packs in `<support>/packs`); a download outlives the screen. Each controller is one listener. Search (08) should subscribe to the same state to reload packs.\n- The catalog is fetched when the packs screen opens (not at app start), and on Refresh.\n- Update = installed source_version differs from the catalog's. Catalog with another format_version -> Unsupported, nothing installable; installed packs still listed (offline too).\n- Progress pings once per whole percent; sizes go to Dart as display text (\"51 MB\"), progress as a percent.\n- ureq + rustls(ring) + webpki-roots; ring's provider is deprecated in rustls 0.23.48 (no post-quantum), allowed with a comment. 30 s connect/response/per-read timeouts.\n\n## Acceptance criteria\n- [x] Machine tests with a fake catalog/downloader: success, checksum failure, cancel, remove (bridge api::packs tests, plus pure machine tests in packs.rs and tolk-library's tests)\n- [x] On linux, installing a real pack makes it searchable: `cargo test -p bridge -- --ignored` installs kaikki-en-sh from the latest release through the real controller and network, and Lookup finds `dog` (2 s on the Pi). The in-app search itself is task 08.\n\n## Log\n- 2026-12-10: 7293585 feat(library): install, list and remove packs on the device\n- 2026-12-10: 655a7fb perf(library): list installed packs without loading their key sets; `Pack::read_info` added.\n- 2026-12-10: e0c4fe1 feat(gui): manage dictionary packs in the app. Gates green locally incl. the live linux integration test (opens the Dictionaries screen over the real bridge). Android build NOT checked: CI only, and not pushed yet (ring cross-build and INTERNET permission untested on device).",
   "created": "2026-12-09T18:29:52.319917+00:00",
   "id": "76a249",
-  "status": "doing",
+  "status": "done",
   "tags": [
     "v1"
   ],
   "title": "v1-07-pack-manager-in-app",
-  "updated": "2026-12-10T16:44:18.761528+00:00"
+  "updated": "2026-12-10T17:05:04.185013+00:00"
 }
