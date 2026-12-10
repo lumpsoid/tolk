@@ -79,6 +79,7 @@ fn read(pack: &Pack, id: EntryId) -> Result<Option<EntryView>, PackError> {
 
     let info = pack.info();
     Ok(Some(EntryView {
+        pack: info.id.clone(),
         headword,
         part_of_speech,
         pronunciations: pronunciations

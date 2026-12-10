@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tolk/packs/packs_holder.dart';
 import 'package:tolk/entry/entry_page.dart';
+import 'package:tolk/history/history_page.dart';
 import 'package:tolk/packs/packs_page.dart';
 import 'package:tolk/search/search_holder.dart';
 import 'package:tolk/search/search_page.dart';
 import 'package:tolk/src/rust/api/entry.dart';
+import 'package:tolk/src/rust/api/history.dart';
 import 'package:tolk/src/rust/api/search.dart';
 
 import '../entry/fake_entry_controller.dart';
+import '../history/fake_history_controller.dart';
 import '../packs/fake_packs_controller.dart';
 import 'fake_search_controller.dart';
 
@@ -33,6 +36,8 @@ void main() {
           opened.add((pack, entry));
           return FakeEntryController(const EntryContent.missing());
         },
+        createHistory: () =>
+            FakeHistoryController(const HistoryView.listed(items: [])),
       ),
     ),
   );
@@ -89,6 +94,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(EntryPage), findsOneWidget);
     expect(opened, [('kaikki-ru-en', 1)]);
+  });
+
+  testWidgets('the history button opens the history', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byTooltip('History'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HistoryPage), findsOneWidget);
   });
 
   testWidgets('a query that matches nothing says so', (tester) async {

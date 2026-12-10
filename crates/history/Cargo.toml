@@ -1,0 +1,14 @@
+[package]
+# What the user did on this device: the entries they opened. User data, kept apart from the
+# packs, which are read-only and replaced on update. Sync, no clock: callers pass the time.
+name = "tolk-history"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+[dependencies]
+rusqlite = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

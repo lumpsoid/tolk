@@ -194,6 +194,11 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   library as it was. `Library::open` deletes `.part` files left by an exit mid-install;
   `installed()` reads only each pack's info row (`Pack::read_info`); `open_packs()` opens the
   readable ones for searching. The download itself (network) is the caller's.
+- `crates/history` (`tolk-history`): user data, apart from the packs: the entries opened on the
+  device, in one SQLite file. Schema by migrations (`schema.rs`, append-only, counted by `PRAGMA
+  user_version`; a newer store is refused). No clock: callers pass the time. One row per pack,
+  headword and part of speech; a repeat visit moves it to the top. A row keeps the entry id
+  and the headword, part of speech, summary and languages, as ids change when a pack is rebuilt.
 - `gui/`: the Flutter head, platforms linux and android only. App id `io.github.lumpsoid.tolk`.
 - `gui/native/bridge` (crate `bridge`, a member of the root workspace) is the one Rust bridge,
   flutter_rust_bridge 2.13.0, built by the native-assets hook `gui/hook/build.dart` with the
@@ -217,6 +222,13 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   none), so the view never changes: Dart pulls it once and disposes the controller, which has
   no `close()` as nothing runs in its background. A link with an entry pushes another entry
   screen. `Missing` when the pack or entry is gone.
+- History screen (`api/history.rs`, finding a visit again in `history.rs`): Dart calls
+  `open_history(<support dir>)` at startup (`<support dir>/history.sqlite`); without it entries
+  show but are not remembered. Every entry the entry screen shows is recorded, from search, a
+  link or the history. `EntryController::visited(visit)` opens a history row: the stored entry
+  id while it is still the same headword and part of speech, else the first headword match
+  (the pack was updated), else `Missing`. `refresh()` after coming back from an entry, as it
+  moved to the top.
 - Bridge shape: Rust owns state; Dart holds no business logic. Each screen has one opaque
   controller, created with the screen and `close()`d before `dispose()`. Intents are
   `#[frb(sync)]` methods that return whether the view changed; Dart pulls `view()`. A controller

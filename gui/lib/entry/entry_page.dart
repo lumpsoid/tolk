@@ -11,18 +11,16 @@ typedef CreateEntry = EntryController Function({
 /// One entry of one dictionary: its senses, forms and related words, and where it comes from.
 class EntryPage extends StatefulWidget {
   const EntryPage({
-    required this.pack,
-    required this.entry,
+    required this.open,
     this.createEntry = EntryController.new,
     super.key,
   });
 
-  /// The pack the entry is in, and its place there, as a search hit gave them.
-  final String pack;
-  final int entry;
+  /// Makes the screen's controller, for the entry a search hit, a link or the history names. It
+  /// throws when the pack library could not be opened at startup.
+  final EntryController Function() open;
 
-  /// Makes the screen's controller. It throws when the pack library could not be opened at
-  /// startup.
+  /// Makes the controller of an entry a link leads to.
   final CreateEntry createEntry;
 
   @override
@@ -39,10 +37,7 @@ class _EntryPageState extends State<EntryPage> {
   void initState() {
     super.initState();
     try {
-      final controller = widget.createEntry(
-        pack: widget.pack,
-        entry: widget.entry,
-      );
+      final controller = widget.open();
       _content = controller.view();
       controller.dispose();
     } catch (error) {
@@ -51,11 +46,10 @@ class _EntryPageState extends State<EntryPage> {
   }
 
   /// Opens the entry a link leads to, in the same pack.
-  void _open(int entry) => Navigator.of(context).push(
+  void _open(String pack, int entry) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => EntryPage(
-        pack: widget.pack,
-        entry: entry,
+        open: () => widget.createEntry(pack: pack, entry: entry),
         createEntry: widget.createEntry,
       ),
     ),
@@ -73,7 +67,10 @@ class _EntryPageState extends State<EntryPage> {
       ),
       body: switch (content) {
         null => _Note('The dictionaries could not be opened: $_failure'),
-        EntryContent_Shown(:final entry) => _Entry(entry: entry, open: _open),
+        EntryContent_Shown(:final entry) => _Entry(
+          entry: entry,
+          open: (id) => _open(entry.pack, id),
+        ),
         EntryContent_Missing() => const _Note(
           'This entry is no longer there: its dictionary was removed or '
           'updated. Search for it again.',

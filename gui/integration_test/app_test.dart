@@ -9,7 +9,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'the app starts on the real bridge, searches, opens a result and its dictionaries',
+    'the app starts on the real bridge, searches, opens a result, its dictionaries and its history',
     (tester) async {
       await app.main();
       // The packs open on a thread: pump frames rather than settle, and assert nothing about
@@ -42,6 +42,14 @@ void main() {
       await tester.pageBack();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(BackButton), findsNothing);
+
+      // The history, with the result opened above when there was one.
+      await tester.tap(find.byTooltip('History'));
+      await tester.pumpAndSettle();
+      expect(find.text('History'), findsOneWidget);
+      expect(find.textContaining('could not be'), findsNothing);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
     },
   );
 }

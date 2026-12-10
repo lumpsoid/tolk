@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../entry/entry_page.dart';
+import '../history/history_page.dart';
 import '../packs/packs_holder.dart';
 import '../packs/packs_page.dart';
 import '../src/rust/api/entry.dart';
+import '../src/rust/api/history.dart';
 import '../src/rust/api/search.dart';
 import 'search_holder.dart';
 
@@ -14,6 +16,8 @@ class SearchPage extends StatefulWidget {
     this.createSearch = SearchHolder.new,
     this.createPacks = PacksHolder.new,
     this.createEntry = EntryController.new,
+    this.createHistory = HistoryController.new,
+    this.createVisited = EntryController.visited,
     super.key,
   });
 
@@ -29,6 +33,12 @@ class SearchPage extends StatefulWidget {
 
   /// Makes an entry screen's controller, for [EntryPage].
   final CreateEntry createEntry;
+
+  /// Makes the history screen's controller, for [HistoryPage].
+  final HistoryController Function() createHistory;
+
+  /// Makes the controller of an entry opened from the history, for [HistoryPage].
+  final CreateVisited createVisited;
 
   @override
   State<SearchPage> createState() => _SearchPageState();
@@ -61,11 +71,20 @@ class _SearchPageState extends State<SearchPage> {
     ),
   );
 
+  void _openHistory() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => HistoryPage(
+        createHistory: widget.createHistory,
+        createVisited: widget.createVisited,
+        createEntry: widget.createEntry,
+      ),
+    ),
+  );
+
   void _openEntry(SearchHit hit) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => EntryPage(
-        pack: hit.pack,
-        entry: hit.entry,
+        open: () => widget.createEntry(pack: hit.pack, entry: hit.entry),
         createEntry: widget.createEntry,
       ),
     ),
@@ -87,6 +106,11 @@ class _SearchPageState extends State<SearchPage> {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'History',
+            icon: const Icon(Icons.history),
+            onPressed: _openHistory,
+          ),
           IconButton(
             tooltip: 'Dictionaries',
             icon: const Icon(Icons.library_books_outlined),

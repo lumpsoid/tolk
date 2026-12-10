@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 import 'search/search_holder.dart';
 import 'search/search_page.dart';
 import 'src/rust/api/app.dart';
+import 'src/rust/api/history.dart';
 import 'src/rust/api/packs.dart';
 import 'src/rust/frb_generated.dart';
 
@@ -11,10 +12,17 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await RustLib.init();
   // Without its library the app still starts: each screen says why it has no packs.
+  final dir = (await getApplicationSupportDirectory()).path;
   try {
-    openLibrary(dir: (await getApplicationSupportDirectory()).path);
+    openLibrary(dir: dir);
   } catch (error) {
     debugPrint('pack library not opened: $error');
+  }
+  // Without its history the app still shows entries; it does not remember them.
+  try {
+    openHistory(dir: dir);
+  } catch (error) {
+    debugPrint('history not opened: $error');
   }
   runApp(TolkApp(version: appVersion()));
 }
