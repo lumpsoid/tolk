@@ -1,4 +1,6 @@
 pub mod api;
+mod network;
+mod packs;
 // frb's generated code, rewritten by every `flutter_rust_bridge_codegen generate`, so it is
 // exempt from the crate's lints and from rustfmt.
 #[allow(clippy::unwrap_used, clippy::wildcard_imports)]

@@ -191,12 +191,21 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   directory. `Library::install(offer, download, cancel, progress)` streams a `CatalogPack`'s
   download through zstd into a hidden `.<random>.part` file, checks its size, sha256 and unpacked
   size and that it opens as that pack, then renames it into place; anything else leaves the
-  library as it was. `Library::open` deletes `.part` files left by an exit mid-install. The
-  download itself (network) is the caller's.
+  library as it was. `Library::open` deletes `.part` files left by an exit mid-install;
+  `installed()` reads only each pack's info row (`Pack::read_info`). The download itself
+  (network) is the caller's.
 - `gui/`: the Flutter head, platforms linux and android only. App id `io.github.lumpsoid.tolk`.
 - `gui/native/bridge` (crate `bridge`, a member of the root workspace) is the one Rust bridge,
   flutter_rust_bridge 2.13.0, built by the native-assets hook `gui/hook/build.dart` with the
   toolchain pinned in its `rust-toolchain.toml`.
+- Packs screen (`api/packs.rs`, machine in `packs.rs`, HTTP port in `network.rs`): Dart calls
+  `open_library(<support dir>)` once at startup (packs live in `<support dir>/packs`); the
+  library, its catalog and downloads are process-wide, so a download outlives the screen, and
+  each `PacksController` is a view onto them. Catalog from
+  `lumpsoid/tolk-data/releases/latest/download/catalog.json`; one std thread per fetch or
+  install; progress pings once per whole percent. HTTP is ureq over rustls with the ring
+  provider (deprecated in rustls for lacking post-quantum; kept for easy android cross-builds).
+  `cargo test -p bridge -- --ignored` installs the real en-sh pack and searches it.
 - Bridge shape: Rust owns state; Dart holds no business logic. Each screen has one opaque
   controller, created with the screen and `close()`d before `dispose()`. Intents are
   `#[frb(sync)]` methods that return whether the view changed; Dart pulls `view()`. A controller

@@ -24,3 +24,16 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
 # Exact pin: the codegen checks a content hash against the runtime, so crate, Dart package and
 # codegen binary must all be 2.13.0.
 flutter_rust_bridge = "=2.13.0"
+serde_json = { workspace = true }
+tolk-library = { path = "../../../crates/library" }
+tolk-pack = { path = "../../../crates/pack" }
+rustls = { workspace = true }
+# Blocking HTTP with rustls and bundled webpki roots: no OpenSSL to cross-build for android, and
+# downloads run on their own threads anyway.
+ureq = { workspace = true }
+
+[dev-dependencies]
+sha2 = { workspace = true }
+tempfile = { workspace = true }
+tolk-lookup = { path = "../../../crates/lookup" }
+zstd = { workspace = true }

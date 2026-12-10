@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Dictionaries are downloaded from the pack catalog. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Tolk"
         android:name="${applicationName}"
