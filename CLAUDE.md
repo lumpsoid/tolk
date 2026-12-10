@@ -216,6 +216,11 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
   whenever the packs state's watchers hear of an install or removal (`PacksInner::watch`), and
   `changes()` ticks when they are in. A hit carries pack id and entry id: tapping it opens
   the entry screen.
+- Process text (android): "Tolk" in other apps' text selection menu. `MainActivity` (singleTask,
+  the app's own affinity, so a running app is brought forward rather than started again in the
+  caller's task) and `lib/process_text.dart` talk over channel `io.github.lumpsoid.tolk/process_text`:
+  Dart asks `pending` for the text the app started with, the activity sends `lookup` for later
+  ones. `SearchPage(lookups:)` pops back to itself, types the text in and searches it.
 - Entry screen (`api/entry.rs`, view built in `entry.rs`): `EntryController::new(pack, entry)`
   opens the pack (`Library::open_pack`, ~2 ms), reads the entry and resolves each `see` and
   related headword to an entry of the same pack (first headword match, `None` if the pack has

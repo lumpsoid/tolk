@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'process_text.dart';
 import 'search/search_holder.dart';
 import 'search/search_page.dart';
 import 'src/rust/api/app.dart';
@@ -24,7 +27,12 @@ Future<void> main() async {
   } catch (error) {
     debugPrint('history not opened: $error');
   }
-  runApp(TolkApp(version: appVersion()));
+  runApp(
+    TolkApp(
+      version: appVersion(),
+      lookups: Platform.isAndroid ? processText() : const Stream.empty(),
+    ),
+  );
 }
 
 class TolkApp extends StatelessWidget {
@@ -32,6 +40,7 @@ class TolkApp extends StatelessWidget {
     super.key,
     required this.version,
     this.createSearch = SearchHolder.new,
+    this.lookups = const Stream.empty(),
   });
 
   /// The core's version, shown while nothing is typed.
@@ -39,6 +48,9 @@ class TolkApp extends StatelessWidget {
 
   /// Makes the search screen's state; tests hand in a fake.
   final SearchHolder Function() createSearch;
+
+  /// Text sent from another app to look up, for [SearchPage].
+  final Stream<String> lookups;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +61,11 @@ class TolkApp extends StatelessWidget {
         colorSchemeSeed: Colors.indigo,
         brightness: Brightness.dark,
       ),
-      home: SearchPage(version: version, createSearch: createSearch),
+      home: SearchPage(
+        version: version,
+        createSearch: createSearch,
+        lookups: lookups,
+      ),
     );
   }
 }
