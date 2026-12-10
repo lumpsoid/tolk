@@ -3,7 +3,7 @@
     "deleted": null,
     "fields": {
       "body": "2026-12-10T17:29:34.974263+00:00",
-      "status": "2026-12-10T17:08:10.373086+00:00",
+      "status": "2026-12-10T17:29:35.064034+00:00",
       "title": "2026-12-09T18:29:52.404123+00:00"
     },
     "tags": {
@@ -17,10 +17,10 @@
   "body": "# Task 08: Search screen\nMeta: v1-meta \u00b7 Status: **done (2026-12-10)** \u00b7 Commits: 94a18e8, 2b19ab9, a512c85, 76e431d (merge 105ffa6)\n\n## Goal\nSearch as you type over installed packs.\n\n## Decided\n- SearchController.submit(query) does the lookup inline (sync) and returns whether the view changed. changes() IS needed after all: opening the packs (key sets into memory) runs on a thread, at screen open and on every install/removal, and ticks when done.\n- View: query + SearchResults { Opening, NoPacks, Idle, Found { hits } (empty = nothing matches), Failed }. Hit: pack id, entry id (i64, for 09), headword, headword/gloss language codes, pos, summary, HitKind (mirror of MatchKind). Limit 50.\n- Search follows installs via watchers on the process-wide packs state (`PacksInner::watch`), told on a successful install (even if the machine dropped it after a late cancel: the file is in place) and on removal. Generation guard drops packs opened for a superseded reopen; old packs keep serving until then (unlinked/renamed files stay readable while open).\n- Hit languages come from tolk-lookup's Hit (new fields) rather than a pack-id join in the bridge, which could only miss.\n- Search is the app's home screen; the version moved into its idle note.\n- No tap action on a result yet: the entry screen is 09.\n\n## Acceptance criteria\n- [x] Controller tests with a fixture pack (bridge api::search tests: prefix/form ranking, hit fields incl. entry id, idle/nothing found, no packs, install/removal reload, close stops following)\n- [x] Widget test: typing shows results; no-packs state points to the packs screen (test/search/search_page_test.dart)\n\n## Log\n- 2026-12-10: 94a18e8 test(bridge): make the closed-controller test deterministic; it raced (fetch could ping before close) and never really waited (dropped sender makes recv_timeout return at once).\n- 2026-12-10: 2b19ab9 feat(library): open the installed packs for searching\n- 2026-12-10: a512c85 feat(lookup): tell each hit its pack's languages\n- 2026-12-10: 76e431d feat(gui): search the installed packs as you type. Full gate green incl. live linux integration test (types into search on the real bridge) and `cargo test -p bridge -- --ignored`.",
   "created": "2026-12-09T18:29:52.404123+00:00",
   "id": "54e558",
-  "status": "doing",
+  "status": "done",
   "tags": [
     "v1"
   ],
   "title": "v1-08-search-screen",
-  "updated": "2026-12-10T17:29:34.974263+00:00"
+  "updated": "2026-12-10T17:29:35.064034+00:00"
 }
