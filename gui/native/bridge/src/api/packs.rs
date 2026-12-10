@@ -599,10 +599,24 @@ mod tests {
     fn a_closed_controller_is_not_pinged() -> TestResult {
         let dir = TempDir::new()?;
         let network = Arc::new(FakeNetwork::default());
-        let (controller, pings) = controller(dir.path(), network)?;
+        let catalog = serde_json::to_vec(&Catalog {
+            format_version: FORMAT_VERSION,
+            packs: vec![],
+        })?;
+        // Held, so the fetch cannot land before the close.
+        let (go, dropped) = network.hold(CATALOG_URL, catalog);
+        let port: Arc<dyn Network> = network.clone();
+        let (controller, pings) = controller(dir.path(), port)?;
         controller.close();
-        // The catalog fetch fails at once; give its thread time to land.
-        assert!(pings.recv_timeout(Duration::from_millis(200)).is_err());
+        go.send(())?;
+        dropped.recv_timeout(PATIENCE)?;
+        // The fetch lands just after it lets go of the body.
+        let deadline = Instant::now() + PATIENCE;
+        while controller.view().catalog != CatalogStatus::Loaded {
+            assert!(Instant::now() < deadline, "the catalog never landed");
+            thread::sleep(Duration::from_millis(10));
+        }
+        assert!(pings.try_recv().is_err());
         Ok(())
     }
 
