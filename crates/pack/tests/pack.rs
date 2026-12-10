@@ -2,7 +2,7 @@ use std::path::Path;
 
 use rusqlite::Connection;
 use tolk_pack::{
-    Entry, EntryPreview, Example, Form, Key, KeyKind, Language, Pack, PackError, PackInfo,
+    Entry, EntryId, EntryPreview, Example, Form, Key, KeyKind, Language, Pack, PackError, PackInfo,
     PackWriter, Pronunciation, Related, Relation, Sense,
 };
 
@@ -119,6 +119,18 @@ fn entries_and_info_read_back_as_written() {
     let found = pack.entries_for("собака").unwrap();
     assert_eq!(found.len(), 1);
     assert_eq!(pack.entry(found[0].0).unwrap(), Some(sobaka()));
+}
+
+#[test]
+fn an_entry_is_found_again_by_its_number() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.pack");
+    write(&path);
+
+    let pack = Pack::open(&path).unwrap();
+    let number = i64::from(pack.entries_for("собака").unwrap()[0].0);
+    assert_eq!(pack.entry(EntryId::from(number)).unwrap(), Some(sobaka()));
+    assert_eq!(pack.entry(EntryId::from(-1)).unwrap(), None);
 }
 
 #[test]
