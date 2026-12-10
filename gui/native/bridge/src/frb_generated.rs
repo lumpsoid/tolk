@@ -27,6 +27,7 @@
 
 // Section: imports
 
+use crate::api::entry::*;
 use crate::api::packs::*;
 use crate::api::search::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
@@ -41,7 +42,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -673367787;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -753024313;
 
 // Section: executor
 
@@ -49,6 +50,84 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
+fn wire__crate__api__entry__EntryController_new_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EntryController_new",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_pack = <String>::sse_decode(&mut deserializer);
+            let api_entry = <i64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, String>((move || {
+                let output_ok = crate::api::entry::EntryController::new(api_pack, api_entry)?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__entry__EntryController_view_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "EntryController_view",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EntryController>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok =
+                    Ok::<_, ()>(crate::api::entry::EntryController::view(&*api_that_guard))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__packs__PacksController_cancel_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -746,6 +825,9 @@ fn wire__crate__api__packs__open_library_impl(
 // Section: related_funcs
 
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
+    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EntryController>
+);
+flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PacksController>
 );
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
@@ -759,6 +841,16 @@ impl SseDecode for flutter_rust_bridge::for_generated::anyhow::Error {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <String>::sse_decode(deserializer);
         return flutter_rust_bridge::for_generated::anyhow::anyhow!("{}", inner);
+    }
+}
+
+impl SseDecode for EntryController {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <RustOpaqueMoi<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EntryController>,
+        >>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
     }
 }
 
@@ -779,6 +871,16 @@ impl SseDecode for SearchController {
             flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SearchController>,
         >>::sse_decode(deserializer);
         return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
+    }
+}
+
+impl SseDecode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EntryController>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <usize>::sse_decode(deserializer);
+        return decode_rust_opaque_moi(inner);
     }
 }
 
@@ -825,6 +927,13 @@ impl SseDecode for bool {
     }
 }
 
+impl SseDecode for Box<crate::api::entry::EntryView> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        return Box::new(<crate::api::entry::EntryView>::sse_decode(deserializer));
+    }
+}
+
 impl SseDecode for crate::api::packs::CatalogStatus {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -852,6 +961,154 @@ impl SseDecode for crate::api::packs::CatalogStatus {
                 unimplemented!("");
             }
         }
+    }
+}
+
+impl SseDecode for crate::api::entry::EntryContent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                let mut var_entry = <Box<crate::api::entry::EntryView>>::sse_decode(deserializer);
+                return crate::api::entry::EntryContent::Shown { entry: var_entry };
+            }
+            1 => {
+                return crate::api::entry::EntryContent::Missing;
+            }
+            2 => {
+                let mut var_message = <String>::sse_decode(deserializer);
+                return crate::api::entry::EntryContent::Failed {
+                    message: var_message,
+                };
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseDecode for crate::api::entry::EntryExample {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_text = <String>::sse_decode(deserializer);
+        let mut var_translation = <Option<String>>::sse_decode(deserializer);
+        return crate::api::entry::EntryExample {
+            text: var_text,
+            translation: var_translation,
+        };
+    }
+}
+
+impl SseDecode for crate::api::entry::EntryForm {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_text = <String>::sse_decode(deserializer);
+        let mut var_labels = <Vec<String>>::sse_decode(deserializer);
+        return crate::api::entry::EntryForm {
+            text: var_text,
+            labels: var_labels,
+        };
+    }
+}
+
+impl SseDecode for crate::api::entry::EntryLink {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_headword = <String>::sse_decode(deserializer);
+        let mut var_entry = <Option<i64>>::sse_decode(deserializer);
+        return crate::api::entry::EntryLink {
+            headword: var_headword,
+            entry: var_entry,
+        };
+    }
+}
+
+impl SseDecode for crate::api::entry::EntryPronunciation {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_ipa = <String>::sse_decode(deserializer);
+        let mut var_labels = <Vec<String>>::sse_decode(deserializer);
+        return crate::api::entry::EntryPronunciation {
+            ipa: var_ipa,
+            labels: var_labels,
+        };
+    }
+}
+
+impl SseDecode for crate::api::entry::EntryRelation {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::entry::EntryRelation::Synonym,
+            1 => crate::api::entry::EntryRelation::Antonym,
+            2 => crate::api::entry::EntryRelation::Derived,
+            3 => crate::api::entry::EntryRelation::Other,
+            _ => unreachable!("Invalid variant for EntryRelation: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::entry::EntrySense {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_context = <Option<String>>::sse_decode(deserializer);
+        let mut var_gloss = <String>::sse_decode(deserializer);
+        let mut var_labels = <Vec<String>>::sse_decode(deserializer);
+        let mut var_examples = <Vec<crate::api::entry::EntryExample>>::sse_decode(deserializer);
+        let mut var_see = <Option<crate::api::entry::EntryLink>>::sse_decode(deserializer);
+        return crate::api::entry::EntrySense {
+            context: var_context,
+            gloss: var_gloss,
+            labels: var_labels,
+            examples: var_examples,
+            see: var_see,
+        };
+    }
+}
+
+impl SseDecode for crate::api::entry::EntrySource {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_source = <String>::sse_decode(deserializer);
+        let mut var_sourceVersion = <String>::sse_decode(deserializer);
+        let mut var_license = <String>::sse_decode(deserializer);
+        let mut var_attribution = <String>::sse_decode(deserializer);
+        return crate::api::entry::EntrySource {
+            title: var_title,
+            source: var_source,
+            source_version: var_sourceVersion,
+            license: var_license,
+            attribution: var_attribution,
+        };
+    }
+}
+
+impl SseDecode for crate::api::entry::EntryView {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_headword = <String>::sse_decode(deserializer);
+        let mut var_partOfSpeech = <Option<String>>::sse_decode(deserializer);
+        let mut var_pronunciations =
+            <Vec<crate::api::entry::EntryPronunciation>>::sse_decode(deserializer);
+        let mut var_senses = <Vec<crate::api::entry::EntrySense>>::sse_decode(deserializer);
+        let mut var_forms = <Vec<crate::api::entry::EntryForm>>::sse_decode(deserializer);
+        let mut var_related = <Vec<crate::api::entry::RelatedGroup>>::sse_decode(deserializer);
+        let mut var_etymology = <Option<String>>::sse_decode(deserializer);
+        let mut var_source = <crate::api::entry::EntrySource>::sse_decode(deserializer);
+        return crate::api::entry::EntryView {
+            headword: var_headword,
+            part_of_speech: var_partOfSpeech,
+            pronunciations: var_pronunciations,
+            senses: var_senses,
+            forms: var_forms,
+            related: var_related,
+            etymology: var_etymology,
+            source: var_source,
+        };
     }
 }
 
@@ -884,6 +1141,80 @@ impl SseDecode for i64 {
     }
 }
 
+impl SseDecode for Vec<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<String>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::entry::EntryExample> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::entry::EntryExample>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::entry::EntryForm> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::entry::EntryForm>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::entry::EntryLink> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::entry::EntryLink>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::entry::EntryPronunciation> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::entry::EntryPronunciation>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::entry::EntrySense> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::entry::EntrySense>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::packs::PackItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -908,6 +1239,18 @@ impl SseDecode for Vec<u8> {
     }
 }
 
+impl SseDecode for Vec<crate::api::entry::RelatedGroup> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::entry::RelatedGroup>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::search::SearchHit> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -925,6 +1268,28 @@ impl SseDecode for Option<String> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<String>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::entry::EntryLink> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::entry::EntryLink>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<i64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<i64>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -992,6 +1357,18 @@ impl SseDecode for crate::api::packs::PacksView {
         return crate::api::packs::PacksView {
             catalog: var_catalog,
             packs: var_packs,
+        };
+    }
+}
+
+impl SseDecode for crate::api::entry::RelatedGroup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_relation = <crate::api::entry::EntryRelation>::sse_decode(deserializer);
+        let mut var_links = <Vec<crate::api::entry::EntryLink>>::sse_decode(deserializer);
+        return crate::api::entry::RelatedGroup {
+            relation: var_relation,
+            links: var_links,
         };
     }
 }
@@ -1098,7 +1475,7 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        15 => wire__crate__api__init_app_impl(port, ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__init_app_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1111,26 +1488,43 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__packs__PacksController_cancel_impl(ptr, rust_vec_len, data_len),
-        2 => wire__crate__api__packs__PacksController_changes_impl(ptr, rust_vec_len, data_len),
-        3 => wire__crate__api__packs__PacksController_close_impl(ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__packs__PacksController_install_impl(ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__packs__PacksController_new_impl(ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__packs__PacksController_refresh_impl(ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__packs__PacksController_remove_impl(ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__packs__PacksController_view_impl(ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__search__SearchController_changes_impl(ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__search__SearchController_close_impl(ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__search__SearchController_new_impl(ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__search__SearchController_submit_impl(ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__search__SearchController_view_impl(ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__app__app_version_impl(ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__packs__open_library_impl(ptr, rust_vec_len, data_len),
+        1 => wire__crate__api__entry__EntryController_new_impl(ptr, rust_vec_len, data_len),
+        2 => wire__crate__api__entry__EntryController_view_impl(ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__packs__PacksController_cancel_impl(ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__packs__PacksController_changes_impl(ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__packs__PacksController_close_impl(ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__packs__PacksController_install_impl(ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__packs__PacksController_new_impl(ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__packs__PacksController_refresh_impl(ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__packs__PacksController_remove_impl(ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__packs__PacksController_view_impl(ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__search__SearchController_changes_impl(ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__search__SearchController_close_impl(ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__search__SearchController_new_impl(ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__search__SearchController_submit_impl(ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__search__SearchController_view_impl(ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__app__app_version_impl(ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__packs__open_library_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
 
 // Section: rust2dart
+
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<EntryController> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
+            .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<EntryController> {}
+
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<EntryController>> for EntryController {
+    fn into_into_dart(self) -> FrbWrapper<EntryController> {
+        self.into()
+    }
+}
 
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<PacksController> {
@@ -1187,6 +1581,204 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::packs::CatalogStatus>
     for crate::api::packs::CatalogStatus
 {
     fn into_into_dart(self) -> crate::api::packs::CatalogStatus {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::entry::EntryContent {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            crate::api::entry::EntryContent::Shown { entry } => {
+                [0.into_dart(), entry.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::entry::EntryContent::Missing => [1.into_dart()].into_dart(),
+            crate::api::entry::EntryContent::Failed { message } => {
+                [2.into_dart(), message.into_into_dart().into_dart()].into_dart()
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::entry::EntryContent
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::entry::EntryContent>
+    for crate::api::entry::EntryContent
+{
+    fn into_into_dart(self) -> crate::api::entry::EntryContent {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::entry::EntryExample {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.text.into_into_dart().into_dart(),
+            self.translation.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::entry::EntryExample
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::entry::EntryExample>
+    for crate::api::entry::EntryExample
+{
+    fn into_into_dart(self) -> crate::api::entry::EntryExample {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::entry::EntryForm {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.text.into_into_dart().into_dart(),
+            self.labels.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::entry::EntryForm {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::entry::EntryForm>
+    for crate::api::entry::EntryForm
+{
+    fn into_into_dart(self) -> crate::api::entry::EntryForm {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::entry::EntryLink {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.headword.into_into_dart().into_dart(),
+            self.entry.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::entry::EntryLink {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::entry::EntryLink>
+    for crate::api::entry::EntryLink
+{
+    fn into_into_dart(self) -> crate::api::entry::EntryLink {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::entry::EntryPronunciation {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.ipa.into_into_dart().into_dart(),
+            self.labels.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::entry::EntryPronunciation
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::entry::EntryPronunciation>
+    for crate::api::entry::EntryPronunciation
+{
+    fn into_into_dart(self) -> crate::api::entry::EntryPronunciation {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::entry::EntryRelation {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Synonym => 0.into_dart(),
+            Self::Antonym => 1.into_dart(),
+            Self::Derived => 2.into_dart(),
+            Self::Other => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::entry::EntryRelation
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::entry::EntryRelation>
+    for crate::api::entry::EntryRelation
+{
+    fn into_into_dart(self) -> crate::api::entry::EntryRelation {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::entry::EntrySense {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.context.into_into_dart().into_dart(),
+            self.gloss.into_into_dart().into_dart(),
+            self.labels.into_into_dart().into_dart(),
+            self.examples.into_into_dart().into_dart(),
+            self.see.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::entry::EntrySense {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::entry::EntrySense>
+    for crate::api::entry::EntrySense
+{
+    fn into_into_dart(self) -> crate::api::entry::EntrySense {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::entry::EntrySource {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.title.into_into_dart().into_dart(),
+            self.source.into_into_dart().into_dart(),
+            self.source_version.into_into_dart().into_dart(),
+            self.license.into_into_dart().into_dart(),
+            self.attribution.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::entry::EntrySource
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::entry::EntrySource>
+    for crate::api::entry::EntrySource
+{
+    fn into_into_dart(self) -> crate::api::entry::EntrySource {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::entry::EntryView {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.headword.into_into_dart().into_dart(),
+            self.part_of_speech.into_into_dart().into_dart(),
+            self.pronunciations.into_into_dart().into_dart(),
+            self.senses.into_into_dart().into_dart(),
+            self.forms.into_into_dart().into_dart(),
+            self.related.into_into_dart().into_dart(),
+            self.etymology.into_into_dart().into_dart(),
+            self.source.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::entry::EntryView {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::entry::EntryView>
+    for crate::api::entry::EntryView
+{
+    fn into_into_dart(self) -> crate::api::entry::EntryView {
         self
     }
 }
@@ -1280,6 +1872,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::packs::PacksView>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::entry::RelatedGroup {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.relation.into_into_dart().into_dart(),
+            self.links.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::entry::RelatedGroup
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::entry::RelatedGroup>
+    for crate::api::entry::RelatedGroup
+{
+    fn into_into_dart(self) -> crate::api::entry::RelatedGroup {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::search::SearchHit {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -1362,6 +1975,13 @@ impl SseEncode for flutter_rust_bridge::for_generated::anyhow::Error {
     }
 }
 
+impl SseEncode for EntryController {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EntryController>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
+    }
+}
+
 impl SseEncode for PacksController {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1373,6 +1993,17 @@ impl SseEncode for SearchController {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SearchController>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
+    }
+}
+
+impl SseEncode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EntryController>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        let (ptr, size) = self.sse_encode_raw();
+        <usize>::sse_encode(ptr, serializer);
+        <i32>::sse_encode(size, serializer);
     }
 }
 
@@ -1419,6 +2050,13 @@ impl SseEncode for bool {
     }
 }
 
+impl SseEncode for Box<crate::api::entry::EntryView> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::entry::EntryView>::sse_encode(*self, serializer);
+    }
+}
+
 impl SseEncode for crate::api::packs::CatalogStatus {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1443,6 +2081,114 @@ impl SseEncode for crate::api::packs::CatalogStatus {
                 unimplemented!("");
             }
         }
+    }
+}
+
+impl SseEncode for crate::api::entry::EntryContent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::api::entry::EntryContent::Shown { entry } => {
+                <i32>::sse_encode(0, serializer);
+                <Box<crate::api::entry::EntryView>>::sse_encode(entry, serializer);
+            }
+            crate::api::entry::EntryContent::Missing => {
+                <i32>::sse_encode(1, serializer);
+            }
+            crate::api::entry::EntryContent::Failed { message } => {
+                <i32>::sse_encode(2, serializer);
+                <String>::sse_encode(message, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseEncode for crate::api::entry::EntryExample {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.text, serializer);
+        <Option<String>>::sse_encode(self.translation, serializer);
+    }
+}
+
+impl SseEncode for crate::api::entry::EntryForm {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.text, serializer);
+        <Vec<String>>::sse_encode(self.labels, serializer);
+    }
+}
+
+impl SseEncode for crate::api::entry::EntryLink {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.headword, serializer);
+        <Option<i64>>::sse_encode(self.entry, serializer);
+    }
+}
+
+impl SseEncode for crate::api::entry::EntryPronunciation {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.ipa, serializer);
+        <Vec<String>>::sse_encode(self.labels, serializer);
+    }
+}
+
+impl SseEncode for crate::api::entry::EntryRelation {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::entry::EntryRelation::Synonym => 0,
+                crate::api::entry::EntryRelation::Antonym => 1,
+                crate::api::entry::EntryRelation::Derived => 2,
+                crate::api::entry::EntryRelation::Other => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::entry::EntrySense {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.context, serializer);
+        <String>::sse_encode(self.gloss, serializer);
+        <Vec<String>>::sse_encode(self.labels, serializer);
+        <Vec<crate::api::entry::EntryExample>>::sse_encode(self.examples, serializer);
+        <Option<crate::api::entry::EntryLink>>::sse_encode(self.see, serializer);
+    }
+}
+
+impl SseEncode for crate::api::entry::EntrySource {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.title, serializer);
+        <String>::sse_encode(self.source, serializer);
+        <String>::sse_encode(self.source_version, serializer);
+        <String>::sse_encode(self.license, serializer);
+        <String>::sse_encode(self.attribution, serializer);
+    }
+}
+
+impl SseEncode for crate::api::entry::EntryView {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.headword, serializer);
+        <Option<String>>::sse_encode(self.part_of_speech, serializer);
+        <Vec<crate::api::entry::EntryPronunciation>>::sse_encode(self.pronunciations, serializer);
+        <Vec<crate::api::entry::EntrySense>>::sse_encode(self.senses, serializer);
+        <Vec<crate::api::entry::EntryForm>>::sse_encode(self.forms, serializer);
+        <Vec<crate::api::entry::RelatedGroup>>::sse_encode(self.related, serializer);
+        <Option<String>>::sse_encode(self.etymology, serializer);
+        <crate::api::entry::EntrySource>::sse_encode(self.source, serializer);
     }
 }
 
@@ -1479,6 +2225,66 @@ impl SseEncode for i64 {
     }
 }
 
+impl SseEncode for Vec<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <String>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::entry::EntryExample> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::entry::EntryExample>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::entry::EntryForm> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::entry::EntryForm>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::entry::EntryLink> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::entry::EntryLink>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::entry::EntryPronunciation> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::entry::EntryPronunciation>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::entry::EntrySense> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::entry::EntrySense>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::packs::PackItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1499,6 +2305,16 @@ impl SseEncode for Vec<u8> {
     }
 }
 
+impl SseEncode for Vec<crate::api::entry::RelatedGroup> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::entry::RelatedGroup>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::search::SearchHit> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1515,6 +2331,26 @@ impl SseEncode for Option<String> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <String>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::entry::EntryLink> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::entry::EntryLink>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<i64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <i64>::sse_encode(value, serializer);
         }
     }
 }
@@ -1565,6 +2401,14 @@ impl SseEncode for crate::api::packs::PacksView {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <crate::api::packs::CatalogStatus>::sse_encode(self.catalog, serializer);
         <Vec<crate::api::packs::PackItem>>::sse_encode(self.packs, serializer);
+    }
+}
+
+impl SseEncode for crate::api::entry::RelatedGroup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::entry::EntryRelation>::sse_encode(self.relation, serializer);
+        <Vec<crate::api::entry::EntryLink>>::sse_encode(self.links, serializer);
     }
 }
 
@@ -1655,6 +2499,7 @@ mod io {
     // Section: imports
 
     use super::*;
+    use crate::api::entry::*;
     use crate::api::packs::*;
     use crate::api::search::*;
     use flutter_rust_bridge::for_generated::byteorder::{
@@ -1666,6 +2511,20 @@ mod io {
     // Section: boilerplate
 
     flutter_rust_bridge::frb_generated_boilerplate_io!();
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_tolk_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EntryController>>::increment_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_tolk_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EntryController>>::decrement_strong_count(ptr as _);
+    }
 
     #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_tolk_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPacksController(
@@ -1707,6 +2566,7 @@ mod web {
     // Section: imports
 
     use super::*;
+    use crate::api::entry::*;
     use crate::api::packs::*;
     use crate::api::search::*;
     use flutter_rust_bridge::for_generated::byteorder::{
@@ -1720,6 +2580,20 @@ mod web {
     // Section: boilerplate
 
     flutter_rust_bridge::frb_generated_boilerplate_web!();
+
+    #[wasm_bindgen]
+    pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EntryController>>::increment_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EntryController>>::decrement_strong_count(ptr as _);
+    }
 
     #[wasm_bindgen]
     pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPacksController(

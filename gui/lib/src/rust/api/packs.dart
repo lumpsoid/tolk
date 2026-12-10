@@ -9,7 +9,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'packs.freezed.dart';
 
-// These functions are ignored because they are not marked as `pub`: `fetch_catalog`, `library`, `listeners`, `new_listener`, `new`, `on_change`, `open_packs`, `over`, `packs_changed`, `packs`, `ping`, `run_install`, `unwatch`, `watch`, `watchers`
+// These functions are ignored because they are not marked as `pub`: `fetch_catalog`, `library`, `listeners`, `new_listener`, `new`, `on_change`, `open_pack`, `open_packs`, `over`, `packs_changed`, `packs`, `ping`, `run_install`, `unwatch`, `watch`, `watchers`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `PacksInner`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`
 

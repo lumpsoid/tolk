@@ -239,3 +239,17 @@ fn the_packs_the_app_can_open_are_opened_in_id_order() {
         .collect();
     assert_eq!(ids, ["kaikki-ru-en", "kaikki-sh-en"]);
 }
+
+#[test]
+fn a_pack_is_opened_by_its_id() {
+    let dir = TempDir::new().unwrap();
+    let library = Library::open(dir.path()).unwrap();
+    let (offer, bytes) = download(info("kaikki-ru-en", "2026-12-01"));
+    install(&library, &offer, &bytes).unwrap();
+    let pack = library.open_pack("kaikki-ru-en").unwrap().unwrap();
+    assert_eq!(pack.info(), &offer.info);
+    assert!(library.open_pack("kaikki-sh-en").unwrap().is_none());
+    assert!(library.open_pack("../kaikki-ru-en").unwrap().is_none());
+    fs::write(dir.path().join("kaikki-en-ru.pack"), b"not a pack").unwrap();
+    assert!(library.open_pack("kaikki-en-ru").is_err());
+}

@@ -259,6 +259,11 @@ impl PacksInner {
         self.library.open_packs().map_err(|e| e.to_string())
     }
 
+    /// The pack `id`, opened for reading, or `None` when it is not installed.
+    pub(crate) fn open_pack(&self, id: &str) -> Result<Option<Pack>, String> {
+        self.library.open_pack(id).map_err(|e| e.to_string())
+    }
+
     /// Tells the watchers a pack was installed or removed.
     pub(crate) fn packs_changed(&self) {
         for notify in self.watchers().values() {
@@ -337,6 +342,7 @@ mod tests {
     };
 
     use super::{CATALOG_URL, CatalogStatus, PackState, PacksController, PacksInner, PacksView};
+    use crate::api::entry::EntryContent;
     use crate::network::{Body, Live, Network};
 
     /// Tests return `Result` rather than unwrap, which the crate's lints deny.
@@ -712,7 +718,8 @@ mod tests {
         Ok(())
     }
 
-    /// Live: downloads the smallest real pack from the latest release and searches it.
+    /// Live: downloads the smallest real pack from the latest release, searches it and reads
+    /// what it found.
     /// `cargo test -p bridge -- --ignored`
     #[test]
     #[ignore = "downloads from GitHub"]
@@ -733,6 +740,12 @@ mod tests {
         let pack = tolk_pack::Pack::open(&dir.path().join("kaikki-en-sh.pack"))?;
         let hits = tolk_lookup::Lookup::new(vec![pack]).search("dog", 5)?;
         assert!(!hits.is_empty());
+        let pack = tolk_pack::Pack::open(&dir.path().join("kaikki-en-sh.pack"))?;
+        let content = crate::entry::show(&pack, hits[0].entry);
+        assert!(
+            matches!(&content, EntryContent::Shown { entry } if entry.headword == "dog"),
+            "{content:?}"
+        );
         Ok(())
     }
 }

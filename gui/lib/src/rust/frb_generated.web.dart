@@ -7,6 +7,7 @@
 // ignore_for_file: argument_type_not_assignable
 
 import 'api/app.dart';
+import 'api/entry.dart';
 import 'api/packs.dart';
 import 'api/search.dart';
 
@@ -26,6 +27,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   });
 
   CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_EntryControllerPtr => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController;
+
+  CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_PacksControllerPtr => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPacksController;
 
@@ -35,6 +40,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw);
+
+  @protected
+  EntryController
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+    dynamic raw,
+  );
 
   @protected
   PacksController
@@ -49,6 +60,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  EntryController
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+    dynamic raw,
+  );
+
+  @protected
   PacksController
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPacksController(
     dynamic raw,
@@ -57,6 +74,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   SearchController
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSearchController(
+    dynamic raw,
+  );
+
+  @protected
+  EntryController
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
     dynamic raw,
   );
 
@@ -82,7 +105,43 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  EntryLink dco_decode_box_autoadd_entry_link(dynamic raw);
+
+  @protected
+  PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
+
+  @protected
+  EntryView dco_decode_box_entry_view(dynamic raw);
+
+  @protected
   CatalogStatus dco_decode_catalog_status(dynamic raw);
+
+  @protected
+  EntryContent dco_decode_entry_content(dynamic raw);
+
+  @protected
+  EntryExample dco_decode_entry_example(dynamic raw);
+
+  @protected
+  EntryForm dco_decode_entry_form(dynamic raw);
+
+  @protected
+  EntryLink dco_decode_entry_link(dynamic raw);
+
+  @protected
+  EntryPronunciation dco_decode_entry_pronunciation(dynamic raw);
+
+  @protected
+  EntryRelation dco_decode_entry_relation(dynamic raw);
+
+  @protected
+  EntrySense dco_decode_entry_sense(dynamic raw);
+
+  @protected
+  EntrySource dco_decode_entry_source(dynamic raw);
+
+  @protected
+  EntryView dco_decode_entry_view(dynamic raw);
 
   @protected
   HitKind dco_decode_hit_kind(dynamic raw);
@@ -94,16 +153,43 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  List<String> dco_decode_list_String(dynamic raw);
+
+  @protected
+  List<EntryExample> dco_decode_list_entry_example(dynamic raw);
+
+  @protected
+  List<EntryForm> dco_decode_list_entry_form(dynamic raw);
+
+  @protected
+  List<EntryLink> dco_decode_list_entry_link(dynamic raw);
+
+  @protected
+  List<EntryPronunciation> dco_decode_list_entry_pronunciation(dynamic raw);
+
+  @protected
+  List<EntrySense> dco_decode_list_entry_sense(dynamic raw);
+
+  @protected
   List<PackItem> dco_decode_list_pack_item(dynamic raw);
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<RelatedGroup> dco_decode_list_related_group(dynamic raw);
+
+  @protected
   List<SearchHit> dco_decode_list_search_hit(dynamic raw);
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  EntryLink? dco_decode_opt_box_autoadd_entry_link(dynamic raw);
+
+  @protected
+  PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
   PackItem dco_decode_pack_item(dynamic raw);
@@ -113,6 +199,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PacksView dco_decode_packs_view(dynamic raw);
+
+  @protected
+  RelatedGroup dco_decode_related_group(dynamic raw);
 
   @protected
   SearchHit dco_decode_search_hit(dynamic raw);
@@ -139,6 +228,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
 
   @protected
+  EntryController
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PacksController
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPacksController(
     SseDeserializer deserializer,
@@ -151,6 +246,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  EntryController
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PacksController
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPacksController(
     SseDeserializer deserializer,
@@ -159,6 +260,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   SearchController
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSearchController(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  EntryController
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
     SseDeserializer deserializer,
   );
 
@@ -186,7 +293,45 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  EntryLink sse_decode_box_autoadd_entry_link(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  EntryView sse_decode_box_entry_view(SseDeserializer deserializer);
+
+  @protected
   CatalogStatus sse_decode_catalog_status(SseDeserializer deserializer);
+
+  @protected
+  EntryContent sse_decode_entry_content(SseDeserializer deserializer);
+
+  @protected
+  EntryExample sse_decode_entry_example(SseDeserializer deserializer);
+
+  @protected
+  EntryForm sse_decode_entry_form(SseDeserializer deserializer);
+
+  @protected
+  EntryLink sse_decode_entry_link(SseDeserializer deserializer);
+
+  @protected
+  EntryPronunciation sse_decode_entry_pronunciation(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  EntryRelation sse_decode_entry_relation(SseDeserializer deserializer);
+
+  @protected
+  EntrySense sse_decode_entry_sense(SseDeserializer deserializer);
+
+  @protected
+  EntrySource sse_decode_entry_source(SseDeserializer deserializer);
+
+  @protected
+  EntryView sse_decode_entry_view(SseDeserializer deserializer);
 
   @protected
   HitKind sse_decode_hit_kind(SseDeserializer deserializer);
@@ -198,16 +343,51 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer);
+
+  @protected
+  List<EntryExample> sse_decode_list_entry_example(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<EntryForm> sse_decode_list_entry_form(SseDeserializer deserializer);
+
+  @protected
+  List<EntryLink> sse_decode_list_entry_link(SseDeserializer deserializer);
+
+  @protected
+  List<EntryPronunciation> sse_decode_list_entry_pronunciation(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<EntrySense> sse_decode_list_entry_sense(SseDeserializer deserializer);
+
+  @protected
   List<PackItem> sse_decode_list_pack_item(SseDeserializer deserializer);
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<RelatedGroup> sse_decode_list_related_group(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<SearchHit> sse_decode_list_search_hit(SseDeserializer deserializer);
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  EntryLink? sse_decode_opt_box_autoadd_entry_link(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   PackItem sse_decode_pack_item(SseDeserializer deserializer);
@@ -217,6 +397,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PacksView sse_decode_packs_view(SseDeserializer deserializer);
+
+  @protected
+  RelatedGroup sse_decode_related_group(SseDeserializer deserializer);
 
   @protected
   SearchHit sse_decode_search_hit(SseDeserializer deserializer);
@@ -247,6 +430,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+    EntryController self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPacksController(
     PacksController self,
     SseSerializer serializer,
@@ -261,6 +451,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+    EntryController self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPacksController(
     PacksController self,
     SseSerializer serializer,
@@ -270,6 +467,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSearchController(
     SearchController self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+    EntryController self,
     SseSerializer serializer,
   );
 
@@ -300,7 +504,52 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_entry_link(
+    EntryLink self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_i_64(
+    PlatformInt64 self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_entry_view(EntryView self, SseSerializer serializer);
+
+  @protected
   void sse_encode_catalog_status(CatalogStatus self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_entry_content(EntryContent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_entry_example(EntryExample self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_entry_form(EntryForm self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_entry_link(EntryLink self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_entry_pronunciation(
+    EntryPronunciation self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_entry_relation(EntryRelation self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_entry_sense(EntrySense self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_entry_source(EntrySource self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_entry_view(EntryView self, SseSerializer serializer);
 
   @protected
   void sse_encode_hit_kind(HitKind self, SseSerializer serializer);
@@ -312,11 +561,50 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_entry_example(
+    List<EntryExample> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_entry_form(
+    List<EntryForm> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_entry_link(
+    List<EntryLink> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_entry_pronunciation(
+    List<EntryPronunciation> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_entry_sense(
+    List<EntrySense> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_pack_item(List<PackItem> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_related_group(
+    List<RelatedGroup> self,
     SseSerializer serializer,
   );
 
@@ -330,6 +618,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_entry_link(
+    EntryLink? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_i_64(
+    PlatformInt64? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_pack_item(PackItem self, SseSerializer serializer);
 
   @protected
@@ -337,6 +637,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_packs_view(PacksView self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_related_group(RelatedGroup self, SseSerializer serializer);
 
   @protected
   void sse_encode_search_hit(SearchHit self, SseSerializer serializer);
@@ -364,6 +667,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
 class RustLibWire implements BaseWire {
   RustLibWire.fromExternalLibrary(ExternalLibrary lib);
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+        ptr,
+      );
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+        ptr,
+      );
 
   void
   rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPacksController(
@@ -404,6 +723,16 @@ external RustLibWasmModule get wasmModule;
 @JS()
 @anonymous
 extension type RustLibWasmModule._(JSObject _) implements JSObject {
+  external void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+    int ptr,
+  );
+
+  external void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEntryController(
+    int ptr,
+  );
+
   external void
   rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPacksController(
     int ptr,

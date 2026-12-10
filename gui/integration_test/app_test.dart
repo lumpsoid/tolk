@@ -9,7 +9,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'the app starts on the real bridge, searches and opens its dictionaries',
+    'the app starts on the real bridge, searches, opens a result and its dictionaries',
     (tester) async {
       await app.main();
       // The packs open on a thread: pump frames rather than settle, and assert nothing about
@@ -19,6 +19,17 @@ void main() {
       await tester.enterText(find.byType(TextField), 'dog');
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.textContaining('search failed'), findsNothing);
+
+      // With packs installed, open the first result and come back.
+      final hits = find.byType(ListTile);
+      if (hits.evaluate().isNotEmpty) {
+        await tester.tap(hits.first);
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.textContaining('could not be'), findsNothing);
+        expect(find.textContaining('no longer there'), findsNothing);
+        await tester.pageBack();
+        await tester.pump(const Duration(milliseconds: 500));
+      }
 
       // The catalog's fetch may still be running: pump frames rather than settle, and assert
       // nothing about the network.

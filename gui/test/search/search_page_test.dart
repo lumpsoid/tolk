@@ -1,18 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tolk/packs/packs_holder.dart';
+import 'package:tolk/entry/entry_page.dart';
 import 'package:tolk/packs/packs_page.dart';
 import 'package:tolk/search/search_holder.dart';
 import 'package:tolk/search/search_page.dart';
+import 'package:tolk/src/rust/api/entry.dart';
 import 'package:tolk/src/rust/api/search.dart';
 
+import '../entry/fake_entry_controller.dart';
 import '../packs/fake_packs_controller.dart';
 import 'fake_search_controller.dart';
 
 void main() {
   late FakeSearchController fake;
 
-  setUp(() => fake = FakeSearchController());
+  /// What each entry screen opened from the results asked for.
+  late List<(String, int)> opened;
+
+  setUp(() {
+    fake = FakeSearchController();
+    opened = [];
+  });
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
     MaterialApp(
@@ -20,6 +29,10 @@ void main() {
         version: '9.9.9',
         createSearch: () => SearchHolder(fake),
         createPacks: () => PacksHolder(FakePacksController()),
+        createEntry: ({required pack, required entry}) {
+          opened.add((pack, entry));
+          return FakeEntryController(const EntryContent.missing());
+        },
       ),
     ),
   );
@@ -64,6 +77,18 @@ void main() {
     expect(find.text('noun'), findsNWidgets(2));
     expect(find.text('noun · spelled alike'), findsOneWidget);
     expect(find.text('ru → en'), findsNWidgets(3));
+  });
+
+  testWidgets('tapping a result opens its entry', (tester) async {
+    await pump(tester);
+    fake.answer = (query) =>
+        SearchResults.found(hits: [hit('соба́ка', 'dog', HitKind.exact)]);
+    await tester.enterText(find.byType(TextField), 'собака');
+    await tester.pump();
+    await tester.tap(find.text('соба́ка'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EntryPage), findsOneWidget);
+    expect(opened, [('kaikki-ru-en', 1)]);
   });
 
   testWidgets('a query that matches nothing says so', (tester) async {
