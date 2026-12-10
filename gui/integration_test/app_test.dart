@@ -8,23 +8,29 @@ import 'package:tolk/main.dart' as app;
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('the app starts on the real bridge and opens its dictionaries', (
-    tester,
-  ) async {
-    await app.main();
-    await tester.pumpAndSettle();
-    expect(find.text('Tolk 0.1.0'), findsOneWidget);
+  testWidgets(
+    'the app starts on the real bridge, searches and opens its dictionaries',
+    (tester) async {
+      await app.main();
+      // The packs open on a thread: pump frames rather than settle, and assert nothing about
+      // which packs this machine has.
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.textContaining('could not be opened'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'dog');
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.textContaining('search failed'), findsNothing);
 
-    // The catalog's fetch may still be running: pump frames rather than settle, and assert
-    // nothing about the network.
-    await tester.tap(find.byTooltip('Dictionaries'));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Dictionaries'), findsOneWidget);
-    expect(find.textContaining('could not be opened'), findsNothing);
+      // The catalog's fetch may still be running: pump frames rather than settle, and assert
+      // nothing about the network.
+      await tester.tap(find.byTooltip('Dictionaries'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Dictionaries'), findsOneWidget);
+      expect(find.textContaining('could not be opened'), findsNothing);
 
-    // Back again, which closes the screen's controller.
-    await tester.pageBack();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(BackButton), findsNothing);
-  });
+      // Back again, which closes the screen's controller.
+      await tester.pageBack();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(BackButton), findsNothing);
+    },
+  );
 }

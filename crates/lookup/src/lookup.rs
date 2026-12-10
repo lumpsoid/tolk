@@ -85,14 +85,16 @@ impl Lookup {
             }
         }
 
-        let pack_id = &pack.info().id;
+        let info = pack.info();
         found
             .entries
             .into_iter()
             .take(limit)
             .map(|(entry, kind)| {
                 Ok(Hit {
-                    pack: pack_id.clone(),
+                    pack: info.id.clone(),
+                    headword_language: info.headword_language.clone(),
+                    gloss_language: info.gloss_language.clone(),
                     entry,
                     preview: preview(pack, entry)?,
                     kind,

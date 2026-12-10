@@ -221,3 +221,21 @@ fn opening_deletes_installs_cut_short() {
     Library::open(dir.path()).unwrap();
     assert!(files(dir.path()).is_empty());
 }
+
+#[test]
+fn the_packs_the_app_can_open_are_opened_in_id_order() {
+    let dir = TempDir::new().unwrap();
+    let library = Library::open(dir.path()).unwrap();
+    for id in ["kaikki-sh-en", "kaikki-ru-en"] {
+        let (offer, bytes) = download(info(id, "2026-12-01"));
+        install(&library, &offer, &bytes).unwrap();
+    }
+    fs::write(dir.path().join("kaikki-en-ru.pack"), b"not a pack").unwrap();
+    let ids: Vec<String> = library
+        .open_packs()
+        .unwrap()
+        .iter()
+        .map(|pack| pack.info().id.clone())
+        .collect();
+    assert_eq!(ids, ["kaikki-ru-en", "kaikki-sh-en"]);
+}

@@ -42,32 +42,27 @@ impl Library {
 
     /// Every pack in the library, in id order.
     pub fn installed(&self) -> io::Result<Vec<Installed>> {
-        let mut installed = Vec::new();
-        for entry in fs::read_dir(&self.dir)? {
-            let path = entry?.path();
-            if path
-                .extension()
-                .is_none_or(|extension| extension != EXTENSION)
-            {
-                continue;
-            }
-            let Some(id) = path
-                .file_stem()
-                .and_then(|stem| stem.to_str())
-                .filter(|id| is_valid_id(id))
-            else {
-                continue;
-            };
-            installed.push(match Pack::read_info(&path) {
+        Ok(self
+            .files()?
+            .into_iter()
+            .map(|(id, path)| match Pack::read_info(&path) {
                 Ok(info) => Installed::Readable(info),
                 Err(error) => Installed::Unreadable {
-                    id: id.to_owned(),
+                    id,
                     reason: error.to_string(),
                 },
-            });
-        }
-        installed.sort_by(|a, b| a.id().cmp(b.id()));
-        Ok(installed)
+            })
+            .collect())
+    }
+
+    /// Every pack in the library this app can open, opened for searching, in id order. The
+    /// others are left out: [`Library::installed`] says why each cannot be opened.
+    pub fn open_packs(&self) -> io::Result<Vec<Pack>> {
+        Ok(self
+            .files()?
+            .into_iter()
+            .filter_map(|(_, path)| Pack::open(&path).ok())
+            .collect())
     }
 
     /// Installs `offer` from `download`, the compressed pack its catalog entry describes,
@@ -139,6 +134,30 @@ impl Library {
             Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
             removed => removed,
         }
+    }
+
+    /// The id and path of every pack file in the library, in id order.
+    fn files(&self) -> io::Result<Vec<(String, PathBuf)>> {
+        let mut files = Vec::new();
+        for entry in fs::read_dir(&self.dir)? {
+            let path = entry?.path();
+            if path
+                .extension()
+                .is_none_or(|extension| extension != EXTENSION)
+            {
+                continue;
+            }
+            let Some(id) = path
+                .file_stem()
+                .and_then(|stem| stem.to_str())
+                .filter(|id| is_valid_id(id))
+            else {
+                continue;
+            };
+            files.push((id.to_owned(), path));
+        }
+        files.sort();
+        Ok(files)
     }
 
     fn path(&self, id: &str) -> PathBuf {

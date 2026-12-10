@@ -26,6 +26,7 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
 flutter_rust_bridge = "=2.13.0"
 serde_json = { workspace = true }
 tolk-library = { path = "../../../crates/library" }
+tolk-lookup = { path = "../../../crates/lookup" }
 tolk-pack = { path = "../../../crates/pack" }
 rustls = { workspace = true }
 # Blocking HTTP with rustls and bundled webpki roots: no OpenSSL to cross-build for android, and
@@ -35,5 +36,5 @@ ureq = { workspace = true }
 [dev-dependencies]
 sha2 = { workspace = true }
 tempfile = { workspace = true }
-tolk-lookup = { path = "../../../crates/lookup" }
+tolk-keys = { path = "../../../crates/keys" }
 zstd = { workspace = true }

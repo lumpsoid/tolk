@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'packs/packs_page.dart';
+import 'search/search_holder.dart';
+import 'search/search_page.dart';
 import 'src/rust/api/app.dart';
 import 'src/rust/api/packs.dart';
 import 'src/rust/frb_generated.dart';
@@ -9,7 +10,7 @@ import 'src/rust/frb_generated.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await RustLib.init();
-  // Without its library the app still starts: the packs screen says why it has none.
+  // Without its library the app still starts: each screen says why it has no packs.
   try {
     openLibrary(dir: (await getApplicationSupportDirectory()).path);
   } catch (error) {
@@ -19,10 +20,17 @@ Future<void> main() async {
 }
 
 class TolkApp extends StatelessWidget {
-  const TolkApp({super.key, required this.version});
+  const TolkApp({
+    super.key,
+    required this.version,
+    this.createSearch = SearchHolder.new,
+  });
 
-  /// The core's version, shown until there are screens to show.
+  /// The core's version, shown while nothing is typed.
   final String version;
+
+  /// Makes the search screen's state; tests hand in a fake.
+  final SearchHolder Function() createSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -33,23 +41,7 @@ class TolkApp extends StatelessWidget {
         colorSchemeSeed: Colors.indigo,
         brightness: Brightness.dark,
       ),
-      home: Builder(
-        builder: (context) => Scaffold(
-          appBar: AppBar(
-            title: const Text('Tolk'),
-            actions: [
-              IconButton(
-                tooltip: 'Dictionaries',
-                icon: const Icon(Icons.library_books_outlined),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const PacksPage()),
-                ),
-              ),
-            ],
-          ),
-          body: Center(child: Text('Tolk $version')),
-        ),
-      ),
+      home: SearchPage(version: version, createSearch: createSearch),
     );
   }
 }
