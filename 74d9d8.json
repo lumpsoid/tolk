@@ -2,7 +2,7 @@
   "_meta": {
     "deleted": null,
     "fields": {
-      "body": "2026-12-09T18:29:52.577614+00:00",
+      "body": "2026-12-10T19:36:07.519619+00:00",
       "status": "2026-12-10T19:15:50.833729+00:00",
       "title": "2026-12-09T18:29:52.577614+00:00"
     },
@@ -14,7 +14,7 @@
     },
     "v": 2
   },
-  "body": "# Task 10: History\nMeta: v1-meta \u00b7 Status: **todo**\n\n## Goal\nOpened entries are remembered and listed newest first.\n\n## Decided\n- Separate device store (SQLite, user data only), opened once from Dart with the app support dir; schema by migrations under PRAGMA user_version, append-only. No clock in the store: callers pass time.\n- HistoryController; entry screen records the visit.\n\n## Acceptance criteria\n- [ ] Store tests (record, list, dedupe repeated visits)\n- [ ] History screen lists entries and opens them",
+  "body": "# Task 10: History\nMeta: v1-meta \u00b7 Status: **done (2026-12-10)** \u00b7 Commits: 2e5e580, e368f05 (merge 79418ad)\n\n## Goal\nOpened entries are remembered and listed newest first.\n\n## Decided\n- Separate device store (SQLite, user data only), opened once from Dart with the app support dir; schema by migrations under PRAGMA user_version, append-only. No clock in the store: callers pass time.\n- HistoryController; entry screen records the visit.\n- Crate `tolk-history` (`<support dir>/history.sqlite`, `open_history` at startup). A store from a newer app is refused (`HistoryError::Newer`).\n- A visit keeps pack, entry id, headword, part of speech, summary and languages: entry ids change when a pack is rebuilt, and the list must show rows whose pack is gone. One row per (pack, headword, part of speech); a repeat visit moves it to the top. Homographs with the same part of speech share a row.\n- Every entry the entry screen shows is recorded (search, link, history); a failed record is not reported (no reason not to show the entry).\n- The history screen hands the entry screen a visit id (`EntryController::visited`): the stored entry id while it is still the same headword + part of speech, else the first headword entry that is (pack updated), else Missing.\n- `EntryPage(open: ...)` takes how to make its controller; `EntryView.pack` carries the pack id for links.\n- `HistoryController.refresh()` (no `changes()`): nothing changes the history in the background; the page re-reads after an entry it opened is closed. Clear history behind a confirm dialog. List capped at 500.\n\n## Acceptance criteria\n- [x] Store tests (record, list, dedupe repeated visits): crates/history/tests/history.rs (also limit, reopen + clear, newer store refused)\n- [x] History screen lists entries and opens them: gui/test/history/history_page_test.dart (list order, open + refresh, clear, failures, dispose); search_page_test opens it; bridge tests record a shown entry, not a missing one, and find a visit again after ids moved; live linux test opens the history (run with en-sh copied in, which recorded `dog`; pack and history.sqlite removed after).\n\n## Non-goals\nFavorites, cross-pack links.\n\n## Log\n- 2026-12-10: 2e5e580 feat(history): add the store of opened entries\n- 2026-12-10: e368f05 feat(gui): remember opened entries and list them in a history screen. Full gate green incl. live linux. frb's let-chain gotcha: a `let` chain inside an `#[frb]` method fails (\"let chains only in 2024\") as the macro's span is an older edition; moved into a plain fn.",
   "created": "2026-12-09T18:29:52.577614+00:00",
   "id": "74d9d8",
   "status": "doing",
@@ -22,5 +22,5 @@
     "v1"
   ],
   "title": "v1-10-history",
-  "updated": "2026-12-10T19:15:50.833729+00:00"
+  "updated": "2026-12-10T19:36:07.519619+00:00"
 }
