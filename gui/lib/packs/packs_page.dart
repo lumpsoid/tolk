@@ -118,27 +118,15 @@ class _PackTile extends StatelessWidget {
       if (pack.downloadSize case final size?) '$size download',
       if (pack.unpackedSize case final size?) '$size on device',
     ].join(' · ');
-    final note = switch (pack.state) {
-      PackState_Installed() => 'Installed',
-      PackState_UpdateAvailable() => 'Installed, update available',
-      PackState_Unreadable(:final reason) => 'Cannot be opened: $reason',
-      PackState_Downloading(:final percent) => 'Downloading, $percent%',
-      PackState_Available() => null,
-    };
     return ListTile(
       title: Text(pack.title),
+      // Two lines whatever the state, so a tile keeps its height through a download and the
+      // tiles below it stay where they are.
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (details.isNotEmpty) Text(details),
-          if (note != null) Text(note),
-          if (pack.state case PackState_Downloading(:final percent))
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: LinearProgressIndicator(value: percent / 100),
-            ),
-          if (pack.error case final error?)
-            Text(error, style: TextStyle(color: theme.colorScheme.error)),
+          Text(details, maxLines: 1, overflow: TextOverflow.ellipsis),
+          _status(theme),
         ],
       ),
       trailing: Row(
@@ -146,6 +134,33 @@ class _PackTile extends StatelessWidget {
         children: _actions(context),
       ),
     );
+  }
+
+  /// One line: the last failure if there is one, else the pack's state; a download's bar fills
+  /// the rest of the line.
+  Widget _status(ThemeData theme) {
+    Text line(String text, [Color? color]) => Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: color == null ? null : TextStyle(color: color),
+    );
+    if (pack.error case final error?) {
+      return line(error, theme.colorScheme.error);
+    }
+    return switch (pack.state) {
+      PackState_Available() => line('Not installed'),
+      PackState_Installed() => line('Installed'),
+      PackState_UpdateAvailable() => line('Installed, update available'),
+      PackState_Unreadable(:final reason) => line('Cannot be opened: $reason'),
+      PackState_Downloading(:final percent) => Row(
+        children: [
+          line('Downloading $percent%'),
+          const SizedBox(width: 12),
+          Expanded(child: LinearProgressIndicator(value: percent / 100)),
+        ],
+      ),
+    };
   }
 
   List<Widget> _actions(BuildContext context) {

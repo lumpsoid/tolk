@@ -61,13 +61,35 @@ void main() {
         packs: [pack(const PackState.downloading(percent: 42))],
       ),
     );
-    expect(find.text('Downloading, 42%'), findsOneWidget);
+    expect(find.text('Downloading 42%'), findsOneWidget);
     final bar = tester.widget<LinearProgressIndicator>(
       find.byType(LinearProgressIndicator),
     );
     expect(bar.value, 0.42);
     await tester.tap(find.byTooltip('Cancel'));
     expect(fake.intents, ['cancel kaikki-ru-en']);
+  });
+
+  testWidgets('a tile keeps its height through a download', (tester) async {
+    await pump(tester);
+    final heights = <double>[];
+    for (final (state, error) in [
+      (const PackState.available(), null),
+      (const PackState.downloading(percent: 42), null),
+      (const PackState.installed(), null),
+      (const PackState.updateAvailable(), null),
+      (const PackState.available(), 'the download does not match the catalog'),
+    ]) {
+      await setView(
+        tester,
+        PacksView(
+          catalog: const CatalogStatus.loaded(),
+          packs: [pack(state, error: error)],
+        ),
+      );
+      heights.add(tester.getSize(find.byType(ListTile)).height);
+    }
+    expect(heights.toSet(), hasLength(1));
   });
 
   testWidgets('removing asks first', (tester) async {
