@@ -2,8 +2,8 @@
   "_meta": {
     "deleted": null,
     "fields": {
-      "body": "2026-12-11T00:03:37.040474+00:00",
-      "status": "2026-12-11T00:03:37.040474+00:00",
+      "body": "2026-12-11T00:08:25.053983+00:00",
+      "status": "2026-12-11T00:08:25.053983+00:00",
       "title": "2026-12-11T00:00:30.469024+00:00"
     },
     "tags": {
@@ -14,13 +14,13 @@
     },
     "v": 2
   },
-  "body": "# Task 12: Dictionaries list holds still during a download\nMeta: `v1-meta` \u00b7 Status: **in progress** \u00b7 Commits: ba3f75c (branch fix/packs-list-steady, not merged)\n\n## Why\nOn the device (2026-12-11, user): tapping Download makes the whole list jump. The tile of a\ndownloading pack grows: `_PackTile` in `gui/lib/packs/packs_page.dart` adds a note line\n(\"Downloading, N%\") and a LinearProgressIndicator under the details, where an available pack\nhas neither, so every tile below shifts down, and back up when the install lands\n(\"Installed\" is one line, no bar).\n\n## Goal\nA pack's tile keeps its height through available -> downloading -> installed (and cancel/fail),\nso nothing below it moves.\n\n## Decided\n- A fixed status line every state fills, not a ring around cancel: no indicator that spins\n  when there is no progress to show (user, 2026-12-11). The bar is determinate, on the status\n  line beside \"Downloading N%\".\n- A failure takes the status line (error colour, one line, ellipsized) instead of adding one.\n\n## Acceptance criteria\n- [x] Widget test: a tile's height is the same available, downloading and installed (`a tile keeps its height through a download`; fails on the old layout: 72/80/88/100 px)\n- [ ] On a device: tapping Download moves no other tile\n\n## Non-goals\nDownload speed/ETA, resumable downloads ((07) follow-up).\n\n## Log\n- 2026-12-11: ba3f75c fix(gui): keep a dictionary's tile the same height through a download. flutter analyze/test (35) green.",
+  "body": "# Task 12: Dictionaries list holds still during a download\nMeta: `v1-meta` \u00b7 Status: **done (2026-12-11)** \u00b7 Commits: ba3f75c (merge 4c676f5)\n\n## Why\nOn the device (2026-12-11, user): tapping Download makes the whole list jump. The tile of a\ndownloading pack grows: `_PackTile` in `gui/lib/packs/packs_page.dart` adds a note line\n(\"Downloading, N%\") and a LinearProgressIndicator under the details, where an available pack\nhas neither, so every tile below shifts down, and back up when the install lands\n(\"Installed\" is one line, no bar).\n\n## Goal\nA pack's tile keeps its height through available -> downloading -> installed (and cancel/fail),\nso nothing below it moves.\n\n## Decided\n- A fixed status line every state fills, not a ring around cancel: no indicator that spins\n  when there is no progress to show (user, 2026-12-11). The bar is determinate, on the status\n  line beside \"Downloading N%\".\n- A failure takes the status line (error colour, one line, ellipsized) instead of adding one.\n\n## Acceptance criteria\n- [x] Widget test: a tile's height is the same available, downloading and installed (`a tile keeps its height through a download`; fails on the old layout: 72/80/88/100 px)\n- [x] On a device: tapping Download moves no other tile (user, 2026-12-11)\n\n## Non-goals\nDownload speed/ETA, resumable downloads ((07) follow-up).\n\n## Log\n- 2026-12-11: ba3f75c fix(gui): keep a dictionary's tile the same height through a download. flutter analyze/test (35) green.\n- 2026-12-11: checked on a device by the user; merged 4c676f5.",
   "created": "2026-12-11T00:00:30.469024+00:00",
   "id": "02f924",
-  "status": "doing",
+  "status": "done",
   "tags": [
     "v1"
   ],
   "title": "v1-12-packs-list-steady",
-  "updated": "2026-12-11T00:03:37.040474+00:00"
+  "updated": "2026-12-11T00:08:25.053983+00:00"
 }
