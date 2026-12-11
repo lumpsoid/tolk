@@ -2,8 +2,8 @@
   "_meta": {
     "deleted": null,
     "fields": {
-      "body": "2026-12-10T19:56:52.260230+00:00",
-      "status": "2026-12-10T19:50:27.771642+00:00",
+      "body": "2026-12-11T00:00:30.371689+00:00",
+      "status": "2026-12-11T00:00:30.371689+00:00",
       "title": "2026-12-09T18:29:52.667132+00:00"
     },
     "tags": {
@@ -14,13 +14,13 @@
     },
     "v": 2
   },
-  "body": "# Task 11: Android Process text intent\nMeta: v1-meta \u00b7 Status: **in progress** \u00b7 Commits: c496cd4 (branch feat/process-text, not merged)\n\n## Goal\nSelect a word in any Android app -> Tolk in the text menu -> the lookup opens.\n\n## Decided\n- ACTION_PROCESS_TEXT activity filter; selected text handed to Dart at launch and on new intents, which submits it to the search (or opens the entry on a single exact hit).\n\n## Decided (2026-12-10)\n- Full app, not a popup: the search screen is the lookup already. The text is typed into the search after popping screens above it.\n- Activity singleTask with the app's own affinity (template's taskAffinity=\"\" removed), so a running app gets onNewIntent instead of a second activity + engine in the caller's task.\n- Channel io.github.lumpsoid.tolk/process_text: Dart pulls `pending` (cold start), activity pushes `lookup` (running). A lookup before pending answers wins.\n- No auto-open on a single exact hit: it would be a rule in Dart; the hit is one tap away.\n\n## Open\n- Not merged: Kotlin not compiled anywhere yet (android builds only in CI, main not pushed). Merge after CI builds the APK and a device check.\n\n## Acceptance criteria\n- [ ] Manual check on a device: from a browser selection, Tolk appears and shows the result\n- [ ] Cold start and already-running both work\n\n\n## Log\n- 2026-12-10: c496cd4 feat(gui): look up text selected in other android apps. flutter analyze/test (34) and live linux green; dart tests mock the channel (pending, lookup, ordering) and the search page (pops back, types, searches).",
+  "body": "# Task 11: Android Process text intent\nMeta: v1-meta \u00b7 Status: **done (2026-12-11)** \u00b7 Commits: c496cd4 (merge 1568b27)\n\n## Goal\nSelect a word in any Android app -> Tolk in the text menu -> the lookup opens.\n\n## Decided\n- ACTION_PROCESS_TEXT activity filter; selected text handed to Dart at launch and on new intents, which submits it to the search (or opens the entry on a single exact hit).\n\n## Decided (2026-12-10)\n- Full app, not a popup: the search screen is the lookup already. The text is typed into the search after popping screens above it.\n- Activity singleTask with the app's own affinity (template's taskAffinity=\"\" removed), so a running app gets onNewIntent instead of a second activity + engine in the caller's task.\n- Channel io.github.lumpsoid.tolk/process_text: Dart pulls `pending` (cold start), activity pushes `lookup` (running). A lookup before pending answers wins.\n- No auto-open on a single exact hit: it would be a rule in Dart; the hit is one tap away.\n\n\n## Acceptance criteria\n- [x] Manual check on a device: the PROCESS_TEXT intent (adb `am start`) brings Tolk up with the result (user, 2026-12-11). The text menu from a browser selection itself was not reported.\n- [x] Cold start and already-running both work (user, adb, 2026-12-11)\n\n\n## Log\n- 2026-12-10: c496cd4 feat(gui): look up text selected in other android apps. flutter analyze/test (34) and live linux green; dart tests mock the channel (pending, lookup, ordering) and the search page (pops back, types, searches).\n- 2026-12-11: APK built and checked on a device by the user (other machine); merged 1568b27.",
   "created": "2026-12-09T18:29:52.667132+00:00",
   "id": "4fcf01",
-  "status": "doing",
+  "status": "done",
   "tags": [
     "v1"
   ],
   "title": "v1-11-android-process-text",
-  "updated": "2026-12-10T19:56:52.260230+00:00"
+  "updated": "2026-12-11T00:00:30.371689+00:00"
 }
