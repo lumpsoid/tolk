@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tolk/packs/packs_holder.dart';
@@ -21,9 +23,13 @@ void main() {
   /// What each entry screen opened from the results asked for.
   late List<(String, int)> opened;
 
+  /// Text sent from another app.
+  late StreamController<String> lookups;
+
   setUp(() {
     fake = FakeSearchController();
     opened = [];
+    lookups = StreamController<String>();
   });
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
@@ -38,6 +44,7 @@ void main() {
         },
         createHistory: () =>
             FakeHistoryController(const HistoryView.listed(items: [])),
+        lookups: lookups.stream,
       ),
     ),
   );
@@ -94,6 +101,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(EntryPage), findsOneWidget);
     expect(opened, [('kaikki-ru-en', 1)]);
+  });
+
+  testWidgets('text sent from another app comes back to the search', (
+    tester,
+  ) async {
+    await pump(tester);
+    fake.answer = (query) =>
+        SearchResults.found(hits: [hit('соба́ка', 'dog', HitKind.exact)]);
+    await tester.enterText(find.byType(TextField), 'собака');
+    await tester.pump();
+    await tester.tap(find.text('соба́ка'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EntryPage), findsOneWidget);
+
+    fake.answer = (query) =>
+        SearchResults.found(hits: [hit('ко́шка', 'cat', HitKind.exact)]);
+    lookups.add('кошка');
+    await tester.pumpAndSettle();
+    expect(find.byType(EntryPage), findsNothing);
+    expect(fake.queries, ['собака', 'кошка']);
+    expect(find.widgetWithText(TextField, 'кошка'), findsOneWidget);
+    expect(find.text('ко́шка'), findsOneWidget);
   });
 
   testWidgets('the history button opens the history', (tester) async {

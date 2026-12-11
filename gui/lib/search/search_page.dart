@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../entry/entry_page.dart';
@@ -18,6 +20,7 @@ class SearchPage extends StatefulWidget {
     this.createEntry = EntryController.new,
     this.createHistory = HistoryController.new,
     this.createVisited = EntryController.visited,
+    this.lookups = const Stream.empty(),
     super.key,
   });
 
@@ -40,6 +43,10 @@ class SearchPage extends StatefulWidget {
   /// Makes the controller of an entry opened from the history, for [HistoryPage].
   final CreateVisited createVisited;
 
+  /// Text sent from elsewhere to look up (another app's text selection menu): each comes back
+  /// to this screen, typed in, and searched.
+  final Stream<String> lookups;
+
   @override
   State<SearchPage> createState() => _SearchPageState();
 }
@@ -48,6 +55,8 @@ class _SearchPageState extends State<SearchPage> {
   /// Null when the library could not be opened, and [_failure] says why.
   SearchHolder? _search;
   String? _failure;
+  final _query = TextEditingController();
+  late final StreamSubscription<String> _lookups;
 
   @override
   void initState() {
@@ -57,12 +66,25 @@ class _SearchPageState extends State<SearchPage> {
     } catch (error) {
       _failure = '$error';
     }
+    _lookups = widget.lookups.listen(_lookUp);
   }
 
   @override
   void dispose() {
+    unawaited(_lookups.cancel());
+    _query.dispose();
     _search?.dispose();
     super.dispose();
+  }
+
+  /// Comes back to this screen with `text` typed in, and searches it.
+  void _lookUp(String text) {
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    _query.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    _search?.submit(text);
   }
 
   void _openPacks() => Navigator.of(context).push(
@@ -96,6 +118,7 @@ class _SearchPageState extends State<SearchPage> {
     return Scaffold(
       appBar: AppBar(
         title: TextField(
+          controller: _query,
           autofocus: true,
           enabled: search != null,
           onChanged: search?.submit,
