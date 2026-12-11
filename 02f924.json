@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "deleted": null,
+    "fields": {
+      "body": "2026-12-11T00:00:30.469024+00:00",
+      "status": "2026-12-11T00:00:30.469024+00:00",
+      "title": "2026-12-11T00:00:30.469024+00:00"
+    },
+    "tags": {
+      "v1": [
+        "2026-12-11T00:00:30.469024+00:00",
+        false
+      ]
+    },
+    "v": 2
+  },
+  "body": "# Task 12: Dictionaries list holds still during a download\nMeta: `v1-meta` \u00b7 Status: **todo**\n\n## Why\nOn the device (2026-12-11, user): tapping Download makes the whole list jump. The tile of a\ndownloading pack grows: `_PackTile` in `gui/lib/packs/packs_page.dart` adds a note line\n(\"Downloading, N%\") and a LinearProgressIndicator under the details, where an available pack\nhas neither, so every tile below shifts down, and back up when the install lands\n(\"Installed\" is one line, no bar).\n\n## Goal\nA pack's tile keeps its height through available -> downloading -> installed (and cancel/fail),\nso nothing below it moves.\n\n## Open (decide first)\n- Where the progress goes: in the trailing slot (a circular indicator around the cancel button,\n  as Play Store does), or a fixed-height status line that every state fills.\n\n## Acceptance criteria\n- [ ] Widget test: a tile's height is the same available, downloading and installed\n- [ ] On a device: tapping Download moves no other tile\n\n## Non-goals\nDownload speed/ETA, resumable downloads ((07) follow-up).\n\n## Log",
+  "created": "2026-12-11T00:00:30.469024+00:00",
+  "id": "02f924",
+  "status": "open",
+  "tags": [
+    "v1"
+  ],
+  "title": "v1-12-packs-list-steady",
+  "updated": "2026-12-11T00:00:30.469024+00:00"
+}
